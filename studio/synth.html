@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05080d">
+<title>ItWave — Live Adaptive Synth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./suite-shell.css">
+<style>
+  *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    background:
+      radial-gradient(ellipse 62% 48% at 55% 28%, rgba(20, 128, 108, 0.10) 0%, transparent 72%),
+      var(--bg);
+    color:var(--text);
+    overflow:hidden;
+    font-family:var(--sans);
+    font-size:13px;
+    line-height:1.4;
+    -webkit-font-smoothing:antialiased;
+    display:grid;
+    grid-template-rows: 46px auto minmax(0, 1fr) minmax(194px, 34vh);
+    padding:env(safe-area-inset-top) env(safe-area-inset-right)
+            env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+
+  /* ---------- Top Header Bar (Matches Studio & Mockups) ---------- */
+  header.topbar{
+    display:flex; align-items:center; gap:10px; padding:0 14px;
+    border-bottom:1px solid var(--line);
+    background:rgba(6, 10, 15, 0.90);
+    backdrop-filter:blur(12px);
+    min-width:0;
+    z-index:10;
+  }
+  .brand{
+    display:inline-flex; align-items:center; gap:7px; text-decoration:none; color:var(--text-strong);
+    white-space:nowrap; flex:none;
+  }
+  .brand-name{font-family:var(--display); font-weight:600; font-size:14.5px; letter-spacing:-0.02em}
+  .brand-wave{width:24px; height:11px; filter:drop-shadow(0 0 6px rgba(52,222,134,.45))}
+
+  .transport-center{
+    display:inline-flex; align-items:center; gap:8px; margin:0 auto; min-width:0;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--muted-soft);flex:none}
+  .dot.live{background:var(--green);box-shadow:0 0 10px var(--green)}
+  .rpm-readout{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:5px 11px; border-radius:7px;
+    border:1px solid var(--line); background:rgba(5, 8, 13, 0.85);
+    font-family:var(--mono); font-size:11px; color:var(--text-strong);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .rpm-readout .dim{color:var(--muted)}
+
+  .top-right{display:inline-flex; align-items:center; gap:7px; flex:none}
+
+  .btn, select{
+    font-family:var(--mono); font-size:10.5px; font-weight:500;
+    background:rgba(15, 23, 34, 0.82); color:var(--text);
+    border:1px solid var(--line); border-radius:7px;
+    padding:4px 8px; min-height:28px; cursor:pointer; white-space:nowrap;
+    transition:border-color 140ms, background-color 140ms, color 140ms;
+  }
+  .btn:hover, select:hover{border-color:var(--line-hover); color:var(--text-strong)}
+  .btn.primary{
+    background:var(--green-dim); border-color:var(--green-line); color:var(--green-soft);
+    box-shadow:0 0 18px -6px var(--green-glow);
+  }
+  .btn.primary.on{background:var(--green); border-color:var(--green-soft); color:#04150c; font-weight:700}
+  .btn.on{border-color:var(--cyan-line); color:var(--cyan-soft); background:var(--cyan-dim)}
+  .btn.warn.on{border-color:var(--amber-line); color:var(--amber-soft); background:var(--amber-dim)}
+
+  /* ---------- Slim Causal Control Ribbon ---------- */
+  .subbar{
+    display:flex; flex-wrap:wrap; align-items:center; gap:6px;
+    padding:5px 12px;
+    border-bottom:1px solid var(--line-soft);
+    background:rgba(8, 13, 20, 0.78);
+    min-width:0;
+  }
+  .sub-group{display:inline-flex; align-items:center; gap:5px; flex:none}
+  .sub-sep{width:1px; height:16px; background:var(--line); flex:none}
+  .sub-lbl{font-family:var(--mono); font-size:9px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted-soft)}
+
+  .seg{display:inline-flex; border:1px solid var(--line); border-radius:7px; overflow:hidden; background:var(--bg-deep)}
+  .seg button{
+    background:none; border:0; color:var(--muted); padding:4px 8px;
+    font-family:var(--mono); font-size:10px; font-weight:500;
+    cursor:pointer; border-right:1px solid var(--line-soft); min-height:26px;
+  }
+  .seg button:last-child{border-right:0}
+  .seg button:hover{color:var(--text)}
+  .seg button.on{background:var(--green-dim); color:var(--green-soft)}
+
+  .ctl{display:inline-flex; align-items:center; gap:4px; font-family:var(--mono); font-size:10px; color:var(--muted)}
+  .ctl input[type=range]{width:52px; accent-color:var(--green); cursor:pointer}
+  .ctl b{color:var(--text-strong); min-width:3ch; text-align:right; font-weight:500}
+  .spacer{flex:1 1 auto; min-width:4px}
+
+  /* ---------- 3-Zone Live Visual-to-Audio Stage (Preview | Voice Bridge | Live STFT) ---------- */
+  main.stage{
+    min-height:0; min-width:0;
+    display:grid;
+    grid-template-columns: minmax(250px, 34%) 30px minmax(0, 1fr);
+    gap:1px;
+    background:var(--line);
+    overflow:hidden;
+  }
+  .pane{
+    position:relative; background:#03060a;
+    min-width:0; min-height:0; overflow:hidden;
+    display:flex; flex-direction:column;
+  }
+  .pane-hdr{
+    position:absolute; top:8px; left:8px; right:8px; z-index:4;
+    display:flex; align-items:center; gap:6px; pointer-events:none;
+  }
+  .pane-hdr > .clickable{pointer-events:auto}
+  .pill{
+    font-family:var(--mono); font-size:10px; letter-spacing:.06em; text-transform:uppercase;
+    background:rgba(5, 8, 13, 0.80); border:1px solid var(--line); color:var(--muted);
+    padding:4px 8px; border-radius:99px; backdrop-filter:blur(6px); white-space:nowrap;
+  }
+  .pill.green{color:var(--green-soft); border-color:var(--green-line)}
+  .pill.cyan{color:var(--cyan-soft); border-color:var(--cyan-line)}
+  .pill.amber{color:var(--amber-soft); border-color:var(--amber-line)}
+  .pill.right{margin-left:auto}
+
+  #preview{width:100%; height:100%; display:block; cursor:ew-resize; touch-action:none}
+  #ribbon{width:100%; height:100%; display:block; background:#04080e}
+  #plot{width:100%; height:100%; display:block; cursor:crosshair; touch-action:none}
+
+  .preview-foot{
+    position:absolute; left:8px; right:8px; bottom:8px; z-index:4;
+    display:flex; align-items:center; gap:6px; pointer-events:none;
+  }
+  .preview-foot > *{pointer-events:auto}
+  .mini-chip{
+    font-family:var(--mono); font-size:10px;
+    background:rgba(6, 10, 16, 0.84); border:1px solid var(--line); color:var(--muted);
+    padding:3px 7px; border-radius:6px; cursor:pointer; backdrop-filter:blur(6px);
+  }
+  .mini-chip:hover{border-color:var(--line-hover); color:var(--text)}
+  .mini-chip.on{border-color:var(--green-line); color:var(--green-soft); background:rgba(16, 42, 31, 0.78)}
+  .hint-chip{
+    margin-left:auto; font-family:var(--mono); font-size:9.5px; color:var(--muted);
+    background:rgba(5, 8, 13, 0.75); padding:3px 7px; border-radius:6px; pointer-events:none;
+  }
+
+  .bridge-pane{
+    position:relative; background:#04070c; min-width:0; min-height:0; overflow:hidden;
+  }
+  .bridge-lbl{
+    position:absolute; top:5px; left:0; right:0; text-align:center;
+    font-family:var(--mono); font-size:8px; letter-spacing:.08em; color:var(--muted-soft);
+    pointer-events:none; z-index:3;
+  }
+
+  #frozen{
+    position:absolute; top:38px; left:50%; transform:translateX(-50%); z-index:5;
+    background:rgba(245, 166, 35, 0.16); border:1px solid var(--amber-line);
+    color:var(--amber-soft); font-family:var(--mono); font-size:10.5px; letter-spacing:.12em;
+    padding:5px 11px; border-radius:99px; display:none; pointer-events:none;
+  }
+  #frozen.on{display:block}
+  #hover-pill{
+    position:absolute; left:10px; bottom:24px; z-index:5;
+    font-family:var(--mono); font-size:10px; color:var(--text-strong);
+    background:rgba(5, 8, 13, 0.86); border:1px solid var(--line);
+    padding:3px 8px; border-radius:5px; pointer-events:none; display:none;
+  }
+  #hover-pill.on{display:block}
+
+  #rack-host{min-height:0; display:flex; flex-direction:column}
+  #rack-host .osc-rack{flex:1 1 auto}
+
+  @media (max-width: 900px){
+    body{grid-template-rows:46px auto minmax(0, 1fr) auto; overflow-y:auto}
+    main.stage{grid-template-columns:1fr; grid-template-rows:190px 14px minmax(220px, 1fr)}
+    .transport-center .rpm-readout{display:none}
+    .subbar{gap:5px; padding:6px 10px}
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./index.html" title="ItWave — Spectral Studio">
+      <svg class="brand-wave" viewBox="0 0 32 14" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="iw-synth-g" x1="0" y1="7" x2="32" y2="7" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#34de86"/>
+            <stop offset="55%" stop-color="#3ce2b4"/>
+            <stop offset="100%" stop-color="#42d4eb"/>
+          </linearGradient>
+        </defs>
+        <path d="M1.5 7C3.8 7 4.4 2.2 6.8 2.2C9.2 2.2 9.8 11.8 12.2 11.8C14.6 11.8 15.3 3.2 17.7 3.2C20.1 3.2 20.9 10.6 23.3 10.6C25.5 10.6 26.6 7 30.5 7"
+              stroke="url(#iw-synth-g)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-name">ItWave</span>
+    </a>
+
+    <div id="suite-nav-mount"></div>
+
+    <div class="transport-center">
+      <span class="dot" id="dot"></span>
+      <div class="rpm-readout" id="status" role="status" aria-live="polite">
+        ready <span class="dim">&middot;</span> 48 kHz <span class="dim">&middot;</span> 260..9.6k Hz
+      </div>
+      <button id="btn-start" type="button" class="btn primary">&#9654; Start Audio</button>
+      <button id="btn-mute" type="button" class="btn warn" title="Pure-volume speaker mute (keeps STFT live)">Mute</button>
+    </div>
+
+    <div class="top-right">
+      <button id="btn-chime" type="button" class="btn" title="Stream live itwave-slice/1 packets on BroadcastChannel('bitwave-feed')">Chime Sync</button>
+      <button id="btn-capture" type="button" class="btn primary" title="Export captured rolling slices as 24-bit WAV with 64-byte L2 Slot-0 preamble">&#8681; Capture WAV (L2)</button>
+    </div>
+  </header>
+
+  <section class="subbar" aria-label="Live synthesis controls">
+    <div class="sub-group">
+      <span class="sub-lbl">Source</span>
+      <select id="sel-source" aria-label="Visual source">
+        <option value="pattern" selected>Test Pattern (A/B)</option>
+        <option value="webcam">Webcam</option>
+        <option value="screen">Screen / Window</option>
+      </select>
+      <select id="sel-cond" aria-label="Conditioning mode">
+        <option value="outline" selected>Outline (Sparse)</option>
+        <option value="event">Event &Delta; (Motion)</option>
+        <option value="raw">Raw Luminance</option>
+      </select>
+      <select id="sel-scan" aria-label="Scan mode">
+        <option value="sweep" selected>Sweep Playhead</option>
+        <option value="slit">Fixed / Drag Slit</option>
+        <option value="mean">Full-Width Mean</option>
+      </select>
+    </div>
+
+    <span class="sub-sep" aria-hidden="true"></span>
+
+    <div class="sub-group">
+      <span class="sub-lbl">Synth</span>
+      <div class="seg" role="group" aria-label="Synthesis engine mode">
+        <button type="button" data-mode="single" title="Baseline monolithic single-track sine voice">Single</button>
+        <button type="button" data-mode="quad" title="2-Voice orthogonal +cos Sustain + +sin Grain">2-Voice I/Q</button>
+        <button type="button" data-mode="klein4" class="on" title="4-Voice Dynamic-Adaptive ADSR Klein V4 bank">4-Voice Klein</button>
+      </div>
+    </div>
+
+    <span class="sub-sep" aria-hidden="true"></span>
+
+    <div class="sub-group">
+      <select id="sel-diff" aria-label="Differential mode">
+        <option value="off" selected>Diff: Off</option>
+        <option value="null">Diff: Null &minus;</option>
+        <option value="sum">Diff: Sum +</option>
+        <option value="mod">Diff: Mod &times;</option>
+      </select>
+      <button id="btn-ref" type="button" class="btn" title="Freeze current slice as reference for Null / Sum / Mod">Freeze Ref</button>
+      <button id="btn-stereo" type="button" class="btn" title="Route Cosine bank to Left and Sine bank to Right">Stereo I/Q</button>
+    </div>
+
+    <span class="sub-sep" aria-hidden="true"></span>
+
+    <div class="sub-group">
+      <label class="ctl" title="Unitary Phase φ rotation (0..360°)">
+        <span>&phi;</span>
+        <input id="inp-phase" type="range" min="0" max="360" step="1" value="0">
+        <b id="lbl-phase">0&deg;</b>
+      </label>
+      <label class="ctl" title="Floor-Speed scan rate">
+        <span>Spd</span>
+        <input id="inp-speed" type="range" min="0.2" max="2.5" step="0.1" value="1.0">
+        <b id="lbl-speed">1.0x</b>
+      </label>
+    </div>
+
+    <span class="spacer"></span>
+
+    <div class="sub-group">
+      <select id="sel-cmap" aria-label="Spectrogram color map" title="STFT color palette">
+        <option value="itwave_emerald" selected>Emerald</option>
+        <option value="harmor_thermal">Thermal</option>
+        <option value="harmor_blue">Cobalt</option>
+        <option value="magma">Magma</option>
+        <option value="viridis">Viridis</option>
+        <option value="gray">Grayscale</option>
+      </select>
+    </div>
+  </section>
+
+  <main class="stage">
+    <section class="pane" aria-label="Live video or test slice preview">
+      <div class="pane-hdr">
+        <span class="pill green" id="src-pill">Test Pattern</span>
+        <span class="pill right" id="fill-pill">fill 0%</span>
+      </div>
+      <canvas id="preview"></canvas>
+      <div class="preview-foot">
+        <button id="btn-mirror" type="button" class="mini-chip" title="Mirror horizontal webcam/preview framing">Mirror</button>
+        <button id="btn-facing" type="button" class="mini-chip" title="Toggle front/rear camera on mobile">Cam: Rear</button>
+        <span class="hint-chip" id="hint">drag to scrub slit</span>
+      </div>
+    </section>
+
+    <aside class="bridge-pane" aria-label="Live 4-voice frequency activity bridge" title="Live vertical 4-Voice activity per frequency row (Green +cos · Cyan +sin · Amber I/Q · Rose −cos)">
+      <div class="bridge-lbl">V4</div>
+      <canvas id="ribbon"></canvas>
+    </aside>
+
+    <section class="pane" aria-label="Live post-synthesis STFT spectrogram">
+      <div class="pane-hdr" style="right:58px">
+        <span class="pill green" id="mode-pill">4-Voice Klein</span>
+        <span class="pill" id="diff-pill">Diff: Off</span>
+        <span class="pill cyan" id="stft-src-pill">Preview Model</span>
+        <span class="pill right" id="stft-pill">STFT &mdash; 260..9600 Hz</span>
+      </div>
+      <canvas id="plot"></canvas>
+      <div id="frozen">FROZEN &mdash; tap spectrogram to resume</div>
+      <div id="hover-pill"></div>
+    </section>
+  </main>
+
+  <div id="rack-host"></div>
+
+  <video id="vid" playsinline muted hidden></video>
+  <script type="module" src="./synth.js"></script>
+</body>
+</html>

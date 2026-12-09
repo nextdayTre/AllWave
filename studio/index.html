@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>ItWave — Spectral Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./suite-shell.css">
+<link rel="stylesheet" href="./studio.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ==================== TOP BAR (Triad · Vinyl Timecode & Transport · Export) ==================== -->
+  <header class="top">
+    <div class="top-left">
+      <div class="brand">
+        <svg class="brand-wave" viewBox="0 0 32 14" width="26" height="12" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="itwave-stroke" x1="0" y1="7" x2="32" y2="7" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#34de86"/>
+              <stop offset="55%" stop-color="#3ce2b4"/>
+              <stop offset="100%" stop-color="#42d4eb"/>
+            </linearGradient>
+          </defs>
+          <path d="M1.5 7C3.8 7 4.4 2.2 6.8 2.2C9.2 2.2 9.8 11.8 12.2 11.8C14.6 11.8 15.3 3.2 17.7 3.2C20.1 3.2 20.9 10.6 23.3 10.6C25.5 10.6 26.6 7 30.5 7"
+                stroke="url(#itwave-stroke)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-name">ItWave</span>
+      </div>
+      <div id="suite-nav-mount"></div>
+    </div>
+
+    <div class="top-center" role="region" aria-label="Timecode and playback transport">
+      <div class="rpm-placard mono" title="Master timecode, measure/slot index, and physical audio-to-column rate">
+        <span class="rpm-tc" id="time-tc">00:00.000</span>
+        <span class="rpm-sep" aria-hidden="true"></span>
+        <span class="rpm-bar" id="time-bar">BAR 01.1</span>
+        <span class="rpm-sep" aria-hidden="true"></span>
+        <span class="rpm-spec" id="time-rpm">48 kHz &middot; 24 cols/s</span>
+      </div>
+
+      <div class="transport-btns">
+        <button id="btn-rewind" type="button" class="tbtn" title="Rewind to start" aria-label="Rewind">
+          <svg class="od-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 3.5V12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M12.25 3.75L6.5 8L12.25 12.25V3.75Z" fill="currentColor"/>
+          </svg>
+        </button>
+        <button id="btn-play" type="button" class="tbtn play" title="Play / Pause (Space)" aria-label="Play or pause">&#9654;</button>
+        <button id="btn-stop" type="button" class="tbtn" title="Stop" aria-label="Stop">
+          <svg class="od-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="4" y="4" width="8" height="8" rx="1.4" fill="currentColor"/>
+          </svg>
+        </button>
+        <a href="./synth.html" class="tbtn rec" title="Live Capture: Webcam / Screen Klein V4 Synth" aria-label="Open Live Capture">
+          <i aria-hidden="true"></i>
+        </a>
+        <button id="btn-autostretch" type="button" class="tbtn loop-btn" aria-pressed="false" title="Collaborative walkie-talkie loop: auto-stretch 1x -> 2x -> 4x until ACK">
+          <svg class="od-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3 7.5A4.5 4.5 0 0 1 11.4 5M13 8.5A4.5 4.5 0 0 1 4.6 11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M11.6 2.8V5.4H9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4.4 13.2V10.6H7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="speed-seg" role="group" aria-label="Pitch-invariant scan speed">
+        <button type="button" class="spd-btn" data-spd="0.5" title="0.5x pitch-invariant slow scan">0.5&times;</button>
+        <button type="button" class="spd-btn on" data-spd="1" title="1x nominal scan rate">1&times;</button>
+        <button type="button" class="spd-btn" data-spd="2" title="2x fast scan">2&times;</button>
+      </div>
+      <!-- Hidden native select kept synced for agent bridge / keyboard accessibility -->
+      <select id="sel-speed" data-agent-input="speed" hidden aria-label="Scan speed">
+        <option value="0.25">0.25&times;</option>
+        <option value="0.5">0.5&times;</option>
+        <option value="1" selected>1&times;</option>
+        <option value="2">2&times;</option>
+      </select>
+      <span class="mono time sr-only" id="time">0:00.00 / 0:00.00</span>
+    </div>
+
+    <div class="top-right">
+      <button id="btn-expand-bench" type="button" class="ghost icon-txt-btn" title="Expand Full-Screen Optical Bench (Tab)" aria-pressed="false">
+        <svg class="od-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M2.5 6V2.5H6M10 2.5H13.5V6M13.5 10V13.5H10M6 13.5H2.5V10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Bench</span>
+      </button>
+      <button id="btn-export-drawer" type="button" class="primary export-cta" aria-expanded="false" aria-controls="arc-drawer" title="Open Export &amp; Arc Cover Payload drawer">Export</button>
+      <button id="btn-spec-settings" type="button" class="icon-btn" title="Spectrogram &amp; STFT Settings (FFT, Window, Colormap, dBFS)" aria-label="STFT Settings">
+        <svg class="od-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="8" cy="8" r="2.2" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M8 2.2V3.8M8 12.2V13.8M2.2 8H3.8M12.2 8H13.8M3.9 3.9L5 5M11 11L12.1 12.1M12.1 3.9L11 5M5 11L3.9 12.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <button id="btn-agent" type="button" class="ghost compact-btn" title="Agent interface (Ctrl+Shift+A)">Agent</button>
+      <button id="btn-toggle-sidebar" type="button" class="icon-btn on" aria-pressed="true" title="Toggle Source Browser sidebar" aria-label="Toggle Source Browser">
+        <svg class="od-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <rect x="2.2" y="2.8" width="11.6" height="10.4" rx="1.6" stroke="currentColor" stroke-width="1.35"/>
+          <path d="M6 2.8V13.2" stroke="currentColor" stroke-width="1.35"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN BODY (Source Browser + Arrangement / Optical Bench) ==================== -->
+  <div class="workspace" id="workspace">
+
+    <!-- LEFT COLLAPSIBLE SOURCE BROWSER (Nota style) -->
+    <aside class="sources" id="sources-panel" aria-label="Source browser">
+      <div class="panel-hdr">
+        <span class="kicker-title">SOURCE BROWSER</span>
+        <span class="proj mono od-truncate" id="proj">untitled</span>
+      </div>
+
+      <nav class="src-nav" aria-label="Quick source actions">
+        <button id="btn-open" type="button" class="src-nav-item primary-item">
+          <span class="sni-dot violet"></span>
+          <span>Open Photo Album / Files</span>
+        </button>
+        <a href="./synth.html" class="src-nav-item live-item" title="Open Live Webcam / Screen Adaptive-ADSR Synth">
+          <span class="sni-dot cyan"></span>
+          <span>Live Capture: Webcam / Screen</span>
+        </a>
+        <button id="btn-bitwave" type="button" class="src-nav-item" title="Import .bitwave.json frame log, stpg-vec/1, or hex register">
+          <span class="sni-dot amber"></span>
+          <span>Frame Stacks / BitWave Hex</span>
+        </button>
+        <button id="btn-demo" type="button" class="src-nav-item" title="Load 12-frame Plasma Showreel demo">
+          <span class="sni-dot green"></span>
+          <span>Demo: Plasma Showreel</span>
+        </button>
+        <button id="btn-tuning-fork" type="button" class="src-nav-item" title="Load Universal Fourier Tuning Fork calibration reference">
+          <span class="sni-dot muted"></span>
+          <span>Calibration: Tuning Fork</span>
+        </button>
+      </nav>
+
+      <div id="drop" class="drop" role="button" tabindex="0" aria-label="Drop images, JSON, or WAV">
+        <svg class="od-icon drop-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M10 13V4.5M10 4.5L6.75 7.75M10 4.5L13.25 7.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M4 13.25V14.5C4 15.33 4.67 16 5.5 16H14.5C15.33 16 16 15.33 16 14.5V13.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <b>Drop Media / JSON / WAV</b>
+        <span class="drop-fmt">PNG &middot; JPG &middot; BITWAVE &middot; WAV</span>
+      </div>
+
+      <div class="triad-feed mono hidden" id="triad-feed" role="status" aria-live="polite"></div>
+
+      <div class="src-list-hdr mono">
+        <span>PROJECT ASSETS</span>
+        <span id="src-count">0</span>
+      </div>
+      <div id="src-list" class="src-list"></div>
+    </aside>
+
+    <!-- CENTER WORKSPACE: OVERVIEW MINIMAP + TIMELINE / EXPANDED OPTICAL BENCH -->
+    <main class="center-col" aria-label="Arrangement timeline and optical bench">
+
+      <!-- OVERVIEW MINIMAP + SCRUB BAR (Shared across View 1 & View 2) -->
+      <div class="overview-bar">
+        <div class="overview-tabs bench-only" id="bench-tabs">
+          <span class="ov-tab active mono" id="bench-tab-name">Master_Bench.stft</span>
+          <button id="btn-popout-bench-top" type="button" class="ov-action mono" title="Open Optical Bench in a separate synced window for dual monitors">Pop Out &#8599;</button>
+          <button id="btn-back-timeline" type="button" class="ov-action mono" title="Return to Multi-Track Timeline + 4-Oscillator Rack (Tab)">&#8592; Timeline</button>
+        </div>
+        <div class="overview-strip" id="overview-strip" title="Click or drag to scrub / pan zoom window">
+          <canvas id="overview-canvas"></canvas>
+          <div class="seek" id="seek" role="slider" aria-label="Timeline position" tabindex="0" data-agent-clock>
+            <div class="seek-fill" id="seek-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BENCH MODE LEFT VERTICAL TOOL RAIL (Visible in View 2 Expanded Optical Bench) -->
+      <div class="stage-shell">
+        <aside class="bench-tools bench-only" aria-label="Optical bench tools">
+          <button type="button" class="btool on" data-btool="scrub" title="Scrub / Pan tool (click to seek, drag when zoomed to pan)">
+            <svg viewBox="0 0 16 16" fill="none"><path d="M4 2.5L12.5 8.5L8.2 9.3L6.2 13.5L4 2.5Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="btool" data-btool="marquee" title="Marquee Time × Frequency Measure box (drag to measure Hz, Δt, and dBFS)">
+            <svg viewBox="0 0 16 16" fill="none"><rect x="2.5" y="3" width="11" height="10" rx="1.2" stroke="currentColor" stroke-width="1.3" stroke-dasharray="2.4 1.8"/></svg>
+          </button>
+          <span class="btool-sep"></span>
+          <button type="button" class="btool" id="btool-zoom-reset" title="Reset X/Y zoom to 1:1">
+            <svg viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.2" stroke="currentColor" stroke-width="1.35"/><path d="M10.2 10.2L13.5 13.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </button>
+          <button type="button" class="btool" id="btool-cavity" title="Toggle Red ±r Cavity threshold rails on PCM overlay">
+            <svg viewBox="0 0 16 16" fill="none"><path d="M2 5H14M2 11H14" stroke="#f2647d" stroke-width="1.35" stroke-dasharray="2 1.5"/><path d="M2 8C4 3 6 13 8 8C10 3 12 13 14 8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          </button>
+          <button type="button" class="btool" id="btool-grid" title="Toggle measure grid &amp; Hz/time rulers">
+            <svg viewBox="0 0 16 16" fill="none"><path d="M2.5 5.5H13.5M2.5 10.5H13.5M5.5 2.5V13.5M10.5 2.5V13.5" stroke="currentColor" stroke-width="1.2"/></svg>
+          </button>
+          <button type="button" class="btool" id="btool-settings" title="Open STFT &amp; Colormap Settings">
+            <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2.1" stroke="currentColor" stroke-width="1.35"/><path d="M8 2.4V3.9M8 12.1V13.6M2.4 8H3.9M12.1 8H13.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+          </button>
+        </aside>
+
+        <!-- ARRANGEMENT LANES STACK -->
+        <section class="lanes-stack" aria-label="Multi-track timeline">
+
+          <!-- Compact Stage Header Bar -->
+          <div class="stage-head">
+            <span class="badge" id="state-badge">ready</span>
+            <span class="hud-chip mono" id="stage-meta">no source</span>
+            <div class="stage-tabs" role="tablist" aria-label="Stage view">
+              <button id="tab-spec" type="button" class="seg-btn on" role="tab" aria-selected="true" title="Clean pre-synthesis partial model plane">Model</button>
+              <button id="tab-stft" type="button" class="seg-btn" role="tab" aria-selected="false" title="Post-synthesis dBFS STFT analysis of rendered PCM audio">STFT</button>
+              <button id="tab-flip" type="button" class="seg-btn" role="tab" aria-selected="false" title="Slot flipbook and Event-Cam delta view">Flipbook / &Delta;</button>
+            </div>
+            <label class="blend-ctl" id="blend-ctl" title="Crossfade between PCM waveform (0%) and Spectrogram (100%)">
+              <span class="blend-lbl mono">PCM</span>
+              <input id="inp-blend" type="range" min="0" max="100" step="1" value="100" aria-label="PCM to Spectrogram blend">
+              <span class="blend-lbl mono">Spec</span>
+            </label>
+            <button id="btn-grid" type="button" class="chip-toggle on" aria-pressed="true" title="Toggle measure gridlines and Hz/time rulers">Grid</button>
+            <button id="btn-tracks" type="button" class="chip-toggle on" aria-pressed="true" title="Show or hide signal track lanes">Tracks</button>
+            <button id="btn-zoom-reset" type="button" class="ghost tiny-btn hidden" title="Reset X/Y zoom to 1:1 (or double-click canvas)">1:1</button>
+            <span class="spacer"></span>
+            <span class="hud-chip mono muted" id="grid-meta"></span>
+            <button id="btn-popout-bench" type="button" class="ghost tiny-btn" title="Pop out Optical Bench into a synced second window">Pop Out &#8599;</button>
+          </div>
+
+          <!-- LANE 1: MASTER BENCH (Hero Spectrogram / PCM) -->
+          <div class="lane-row lane-master">
+            <div class="lane-hdr lane-hdr-green timeline-only">
+              <div class="lh-top">
+                <span class="lh-title">Master Bench</span>
+                <button id="btn-expand-hero" type="button" class="lh-expand" title="Expand Full-Screen Optical Bench (Tab)" aria-label="Expand Master Bench">&#10530;</button>
+              </div>
+              <div class="lh-sub mono">STFT &harr; PCM</div>
+              <div class="lh-foot">
+                <div class="engine mini-eng" id="engine-chip" role="status" aria-live="polite">
+                  <i aria-hidden="true"></i>
+                  <span id="engine-label">worklet</span>
+                </div>
+                <div class="lh-vmeter" title="Master level"><i id="master-vbar"></i></div>
+              </div>
+            </div>
+            <div class="hero-wrap">
+              <canvas id="hero"></canvas>
+              <div class="hero-hint mono" id="hero-hint">load images or the demo to begin</div>
+            </div>
+          </div>
+
+          <!-- LANE 2: IMAGE / ALBUM CLIPS (Filmstrip restyled as Nota horizontal clips) -->
+          <div class="lane-row lane-album timeline-only">
+            <div class="lane-hdr lane-hdr-violet">
+              <div class="lh-top">
+                <span class="lh-title">Image / Album</span>
+              </div>
+              <div class="lh-sub mono" id="album-meta">12 clips</div>
+            </div>
+            <div class="strip-lane">
+              <div class="strip" id="strip"></div>
+            </div>
+          </div>
+
+          <!-- LANES 3-5: PARALLEL SIGNAL TRACKS & DERIVED BUS (Track A / Track B / Bus Z) -->
+          <div class="tracklist timeline-only" id="tracklist" role="region" aria-label="Signal tracks and derived bus">
+            <div class="trk-head">
+              <button id="btn-cavity-rails" type="button" class="chip-toggle trk-cav-btn" aria-pressed="false" title="Show red ±r cavity threshold rails on PCM view">Cavity &plusmn;r</button>
+              <label class="trk-inline" title="Normalized cavity radius η = r / R">
+                <input id="inp-cavity-r" type="range" min="0.10" max="1.00" step="0.02" value="0.70" aria-label="Cavity radius r">
+                <b class="mono" id="lbl-cavity-r">0.70</b>
+              </label>
+
+              <label class="trk-inline" title="Analytical bit-depth quantization for Track B">
+                <span class="trk-lbl">Bits</span>
+                <select id="sel-bits" aria-label="Quantization bit depth">
+                  <option value="32">32f</option>
+                  <option value="16">16b</option>
+                  <option value="8">8b</option>
+                  <option value="4" selected>4b Hex</option>
+                </select>
+              </label>
+
+              <label class="trk-inline" title="Lattice pull κ: 0% dry float -> 100% discrete snap">
+                <span class="trk-lbl">&kappa;</span>
+                <input id="inp-kappa" type="range" min="0" max="100" step="2" value="100" aria-label="Attraction kappa">
+                <b class="mono" id="lbl-kappa">100%</b>
+              </label>
+
+              <label class="trk-inline" title="Interpret register as Spectrum (ISTFT) or Waveform (4-bit PCM)">
+                <select id="sel-domain" aria-label="Register interpretation domain">
+                  <option value="spectrum" selected>Spectrum</option>
+                  <option value="waveform">Waveform</option>
+                </select>
+              </label>
+
+              <label class="trk-inline hidden" id="trk-geom-wrap" title="Cylinder (raw loop) vs Sphere (tapered grain envelope)">
+                <select id="sel-geom" aria-label="Waveform geometry">
+                  <option value="cylinder" selected>Cylinder</option>
+                  <option value="sphere">Sphere</option>
+                </select>
+              </label>
+
+              <span class="spacer"></span>
+              <button id="btn-trk-hex" type="button" class="ghost tiny-btn mono trk-hex" title="4-state cavity / register hex frame (click to copy)">HEX &mdash;</button>
+              <button id="btn-audition-bus" type="button" class="ghost tiny-btn" title="Audition active monitored Track / Derived Bus via WebAudio">&#9654; Bus</button>
+            </div>
+
+            <div class="trk-rows">
+              <div class="trk-row trk-a" id="trk-row-a">
+                <div class="trk-hdr-cell">
+                  <span class="trk-id mono">A</span>
+                  <span class="trk-name mono od-truncate" id="trk-a-name">Timeline Synth (Dry)</span>
+                  <div class="trk-btns">
+                    <button id="trk-a-m" type="button" class="trk-btn" aria-pressed="false" title="Mute Track A">M</button>
+                    <button id="trk-a-s" type="button" class="trk-btn" aria-pressed="false" title="Solo Track A">S</button>
+                    <button id="trk-a-inv" type="button" class="trk-btn" aria-pressed="false" title="Polarity invert Track A (Ø)">&Oslash;</button>
+                  </div>
+                </div>
+                <div class="trk-clip-lane">
+                  <canvas class="trk-wave" id="trk-wave-a"></canvas>
+                </div>
+                <div class="trk-tail">
+                  <div class="trk-meter"><i id="trk-a-bar"></i></div>
+                  <span class="trk-db mono" id="trk-a-db">&mdash;</span>
+                </div>
+              </div>
+
+              <div class="trk-row trk-b" id="trk-row-b">
+                <div class="trk-hdr-cell">
+                  <span class="trk-id mono">B</span>
+                  <select id="sel-track-b" class="trk-sel" aria-label="Track B source">
+                    <option value="quantized" selected>Quantized K (Bits / &kappa;)</option>
+                    <option value="cavity">Cavity Core (&plusmn;r)</option>
+                    <option value="copy">Copy of A (Null Ref)</option>
+                    <option value="bitwave">BitWave Lane B / Hex</option>
+                  </select>
+                  <div class="trk-btns">
+                    <button id="trk-b-m" type="button" class="trk-btn on-m" aria-pressed="true" title="Mute Track B">M</button>
+                    <button id="trk-b-s" type="button" class="trk-btn" aria-pressed="false" title="Solo Track B">S</button>
+                    <button id="trk-b-inv" type="button" class="trk-btn" aria-pressed="false" title="Polarity invert Track B (Ø)">&Oslash;</button>
+                  </div>
+                </div>
+                <div class="trk-clip-lane">
+                  <canvas class="trk-wave" id="trk-wave-b"></canvas>
+                </div>
+                <div class="trk-tail">
+                  <div class="trk-meter"><i id="trk-b-bar"></i></div>
+                  <span class="trk-db mono" id="trk-b-db">&mdash;</span>
+                </div>
+              </div>
+
+              <div class="trk-row trk-z" id="trk-row-z">
+                <div class="trk-hdr-cell">
+                  <span class="trk-id mono">Z</span>
+                  <div class="trk-z-ctl">
+                    <select id="sel-bus-mode" class="trk-sel" aria-label="Derived Bus Z operation">
+                      <option value="mix" selected>Mix (A + B)</option>
+                      <option value="null">Null Diff (A &minus; B)</option>
+                      <option value="cavity">Cavity Core (&plusmn;r)</option>
+                      <option value="shell">Shell Crest (A &minus; Core)</option>
+                      <option value="collapse">Collapse Morph (A &harr; K)</option>
+                    </select>
+                    <label class="trk-inline hidden" id="trk-wet-wrap" title="Morph λ: 0% Dry A -> 100% Track B">
+                      <span class="trk-lbl">&lambda;</span>
+                      <input id="inp-collapse-wet" type="range" min="0" max="100" step="2" value="50" aria-label="Collapse wet dry">
+                      <b class="mono" id="lbl-collapse-wet">50%</b>
+                    </label>
+                  </div>
+                  <div class="trk-btns">
+                    <button id="trk-z-m" type="button" class="trk-btn" aria-pressed="false" title="Mute Derived Bus Z">M</button>
+                    <button id="trk-z-s" type="button" class="trk-btn" aria-pressed="false" title="Solo Derived Bus Z">S</button>
+                    <button id="trk-z-inv" type="button" class="trk-btn" aria-pressed="false" title="Polarity invert Bus Z (Ø)">&Oslash;</button>
+                  </div>
+                </div>
+                <div class="trk-clip-lane">
+                  <canvas class="trk-wave" id="trk-wave-z"></canvas>
+                </div>
+                <div class="trk-tail">
+                  <div class="trk-meter"><i id="trk-z-bar"></i></div>
+                  <span class="trk-db mono" id="trk-z-db">&mdash;</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SLIM SYNTHESIS PARAMETER RIBBON (Keeps Gabor Budget & Resolution Truthful) -->
+          <div class="spec-dock timeline-only" aria-label="Synthesis parameters">
+            <label class="ctl">
+              <span class="ctl-lbl">Mode</span>
+              <select id="sel-cond" data-agent-input="condMode">
+                <option value="raw" selected>Raw</option>
+                <option value="outline">Outline</option>
+                <option value="stroke">Stroke</option>
+                <option value="event">Event &Delta;</option>
+                <option value="hybrid">Hybrid</option>
+              </select>
+            </label>
+
+            <label class="ctl">
+              <span class="ctl-lbl">Axis</span>
+              <select id="sel-axis" data-agent-input="freqAxis">
+                <option value="log" selected>Log</option>
+                <option value="linear">Linear</option>
+              </select>
+            </label>
+
+            <label class="ctl">
+              <span class="ctl-lbl">Quad</span>
+              <select id="sel-quad" data-agent-input="quadrature">
+                <option value="off" selected>Off</option>
+                <option value="pulse">Pulse &pi;/2</option>
+                <option value="iq">I / Q</option>
+              </select>
+            </label>
+
+            <button id="btn-breath" type="button" class="chip-toggle on" aria-pressed="true" title="Alternate +POS / -NEG breathing polarity">Breath</button>
+
+            <label class="ctl">
+              <span class="ctl-lbl">Rows</span>
+              <select id="sel-rows" data-agent-input="rows">
+                <option value="128">128</option>
+                <option value="256">256</option>
+                <option value="512" selected>512</option>
+                <option value="1024">1024</option>
+                <option value="2048">2048</option>
+              </select>
+            </label>
+
+            <label class="ctl">
+              <span class="ctl-lbl">Cols</span>
+              <input id="inp-cols" type="range" min="8" max="64" step="1" value="12" data-agent-input="cols">
+              <b class="mono od-nowrap" id="lbl-cols">12</b>
+            </label>
+
+            <label class="ctl">
+              <span class="ctl-lbl">Slot</span>
+              <input id="inp-slot" type="range" min="0" max="5" step="1" value="2" data-agent-input="slot">
+              <b class="mono od-nowrap" id="lbl-slot">0.50 s</b>
+            </label>
+
+            <div class="bw">
+              <span class="mono od-nowrap" id="bw-label">24.0 cols/s</span>
+              <div class="bw-track"><i id="bw-fill"></i></div>
+            </div>
+
+            <div class="lvl mono" id="lvl">&mdash;</div>
+
+            <button id="btn-cal" type="button" class="ghost tiny-btn" title="One render pass to measure true peak">Calibrate</button>
+            <span class="mono muted latency od-nowrap" id="latency"></span>
+            <button id="btn-toggle-rack" type="button" class="ghost tiny-btn" style="margin-left:auto" aria-pressed="true" title="Show or hide the 4-Oscillator 3D Wavetable Rack">4-Osc &#9662;</button>
+          </div>
+
+          <!-- EXPANDED OPTICAL BENCH FOOTER STATUS BAR (View 2 only — matches Image #2!) -->
+          <div class="bench-foot bench-only mono" aria-label="Optical bench telemetry">
+            <span id="bench-cursor">Cursor: &mdash;</span>
+            <span class="bf-sep">|</span>
+            <span id="bench-selection">Selection: drag Marquee tool to measure Hz &times; ms</span>
+            <button id="btn-clear-sel" type="button" class="ghost tiny-btn hidden">Clear</button>
+            <span class="spacer"></span>
+            <span id="bench-band-info">STFT &middot; 48 kHz</span>
+          </div>
+
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== BOTTOM 4-OSCILLATOR 3D ISOMETRIC WAVETABLE RACK ==================== -->
+  <div class="rack-dock timeline-only" id="studio-osc-rack"></div>
+
+  <!-- ==================== SLIDE-OVER EXPORT & ARC PAYLOAD DRAWER (Image #3) ==================== -->
+  <div id="arc-backdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+  <aside id="arc-drawer" class="arc-drawer" aria-label="Export and Arc Cover Payload" aria-hidden="true">
+    <div class="drawer-head">
+      <span class="drawer-title mono">EXPORT &amp; ARC PAYLOAD</span>
+      <button id="arc-close" type="button" class="agent-x" title="Close Export drawer (Esc)" aria-label="Close">&times;</button>
+    </div>
+    <div class="arc-scroll">
+      <div class="cover-frame">
+        <canvas id="cover"></canvas>
+      </div>
+
+      <div class="payload-pill mono" id="payload-pill">
+        <i class="pp-dot"></i>
+        <span id="payload-pill-text">L2 Slot-0 &middot; 64 B</span>
+      </div>
+      <div class="payload mono" id="payload">&mdash;</div>
+
+      <div class="drawer-sec">
+        <div class="drawer-lbl mono">CHANNEL PROFILE</div>
+        <div class="prof-grid" id="prof-grid" role="radiogroup" aria-label="Channel profile">
+          <button type="button" class="prof-chip on" data-prof="musical-log"><i></i>Musical / Log</button>
+          <button type="button" class="prof-chip" data-prof="mobile-air"><i></i>Mobile Air</button>
+          <button type="button" class="prof-chip" data-prof="radio-narrow"><i></i>Walkie-Talkie</button>
+          <button type="button" class="prof-chip" data-prof="physical-archive"><i></i>Vinyl / Archive</button>
+        </div>
+        <!-- Native select kept synced for agent bridge -->
+        <select id="sel-profile" data-agent-input="profile" hidden aria-label="Channel profile">
+          <option value="musical-log" selected>Musical / Log</option>
+          <option value="mobile-air">Mobile Air</option>
+          <option value="radio-narrow">Walkie-Talkie</option>
+          <option value="physical-archive">Vinyl / Archive</option>
+        </select>
+
+        <div class="drawer-toggles">
+          <button id="btn-preamble" type="button" class="chip-toggle" aria-pressed="false" title="Prepend 1-second self-describing Slot-0 L2 acoustic header">Slot-0 L2 Preamble</button>
+          <button id="btn-pilots" type="button" class="chip-toggle" aria-pressed="false" title="Add continuous fMin / fMax framing pilot rails">Pilot Rails</button>
+        </div>
+      </div>
+
+      <!-- PRE-FLIGHT MASTERING: CODEC PREVIEW & DITHER / BIT METER (Ozone-inspired) -->
+      <div class="preflight-box" id="preflight-box">
+        <div class="pf-head">
+          <span class="drawer-lbl mono">PRE-FLIGHT</span>
+          <div class="pf-tabs" role="tablist" aria-label="Pre-flight mastering tools">
+            <button type="button" class="pf-tab on" data-pftab="codec" role="tab" aria-selected="true">Codec Preview</button>
+            <button type="button" class="pf-tab" data-pftab="dither" role="tab" aria-selected="false">Dither &amp; Bits</button>
+          </div>
+        </div>
+
+        <!-- TAB 1: MP3 & COVER JPEG CODEC PREVIEW + SOLO ARTIFACTS -->
+        <div class="pf-pane" id="pf-pane-codec">
+          <div class="pf-row">
+            <span class="pf-lbl mono">MP3 Rate</span>
+            <div class="pf-pills" id="pf-kbps-pills">
+              <button type="button" class="pf-pill" data-kbps="96">96k</button>
+              <button type="button" class="pf-pill" data-kbps="128">128k</button>
+              <button type="button" class="pf-pill on" data-kbps="192">192k</button>
+              <button type="button" class="pf-pill" data-kbps="256">256k</button>
+              <button type="button" class="pf-pill" data-kbps="320">320k</button>
+            </div>
+          </div>
+          <div class="pf-row">
+            <span class="pf-lbl mono">Monitor</span>
+            <div class="pf-pills" id="pf-codec-mon">
+              <button type="button" class="pf-pill on" data-cmon="dry" title="Original lossless PCM on bench">Dry</button>
+              <button type="button" class="pf-pill" data-cmon="mp3" title="Sample-aligned MP3 round-trip on STFT bench">MP3</button>
+              <button type="button" class="pf-pill warn" data-cmon="artifacts" title="Solo Artifacts (Dry − MP3): hear &amp; see what MP3 discarded">Solo Artifacts</button>
+            </div>
+            <button type="button" id="btn-pf-audition" class="ghost tiny-btn" title="Audition active pre-flight monitor buffer">&#9654;</button>
+          </div>
+          <div class="pf-stat mono" id="pf-codec-stat">Select MP3 or Solo Artifacts to inspect codec loss on STFT</div>
+
+          <div class="pf-divider"></div>
+
+          <div class="pf-row">
+            <span class="pf-lbl mono">Cover JPEG</span>
+            <div class="pf-pills" id="pf-jpeg-pills">
+              <button type="button" class="pf-pill" data-jq="0.4">Q40</button>
+              <button type="button" class="pf-pill on" data-jq="0.65">Q65</button>
+              <button type="button" class="pf-pill" data-jq="0.85">Q85</button>
+            </div>
+            <button type="button" id="btn-jpeg-test" class="ghost tiny-btn" title="Stress-test Cover L2 8×8 macro-strip through lossy JPEG compression">Test</button>
+            <button type="button" id="btn-jpeg-diff" class="chip-toggle tiny-btn" aria-pressed="false" title="Show 8× amplified JPEG compression diff on cover">Diff</button>
+          </div>
+          <div class="pf-stat mono" id="pf-jpeg-stat">JPEG stress check verifies 64 B L2 CRC16 after recompression</div>
+        </div>
+
+        <!-- TAB 2: DITHER, VISUAL-BAND NOISE SHAPING & 24-BIT METER -->
+        <div class="pf-pane hidden" id="pf-pane-dither">
+          <canvas id="dither-curve" class="dither-curve" width="316" height="54" aria-label="Noise shaping transfer curve"></canvas>
+
+          <div class="pf-row">
+            <span class="pf-lbl mono">Bit Depth</span>
+            <div class="pf-pills" id="pf-bits-pills">
+              <button type="button" class="pf-pill on" data-mbits="24">24b</button>
+              <button type="button" class="pf-pill" data-mbits="16">16b</button>
+              <button type="button" class="pf-pill" data-mbits="12">12b</button>
+              <button type="button" class="pf-pill" data-mbits="8">8b</button>
+              <button type="button" class="pf-pill" data-mbits="4">4b</button>
+            </div>
+          </div>
+
+          <div class="pf-row">
+            <span class="pf-lbl mono">Dither</span>
+            <div class="pf-pills" id="pf-dither-pills">
+              <button type="button" class="pf-pill" data-dith="off">Off</button>
+              <button type="button" class="pf-pill" data-dith="rect">Rect</button>
+              <button type="button" class="pf-pill on" data-dith="tpdf">TPDF</button>
+            </div>
+            <button type="button" id="btn-dc-block" class="chip-toggle tiny-btn" aria-pressed="false" title="High-pass 18 Hz DC offset removal before quantization">DC Blk</button>
+          </div>
+
+          <div class="pf-row">
+            <span class="pf-lbl mono">Shaping</span>
+            <div class="pf-pills" id="pf-shape-pills">
+              <button type="button" class="pf-pill on" data-shape="none">Off</button>
+              <button type="button" class="pf-pill" data-shape="high">High</button>
+              <button type="button" class="pf-pill" data-shape="visual" title="Sweep low-bit quantization noise above the image frequency band">Visual &gt; fMax</button>
+            </div>
+          </div>
+
+          <div class="pf-row">
+            <span class="pf-lbl mono">Monitor</span>
+            <div class="pf-pills" id="pf-dith-mon">
+              <button type="button" class="pf-pill on" data-dmon="dry">Dry</button>
+              <button type="button" class="pf-pill" data-dmon="shaped">Dithered</button>
+              <button type="button" class="pf-pill warn" data-dmon="err">Solo Error</button>
+            </div>
+            <button type="button" id="btn-pf-audition-2" class="ghost tiny-btn" title="Audition dithered / quantization error buffer">&#9654;</button>
+          </div>
+
+          <div class="bitmeter-wrap">
+            <div class="bm-top mono">
+              <span>BIT METER <b id="bm-active">24b</b></span>
+              <span>DC <b id="bm-dc">0.00%</b></span>
+              <span id="bm-err">Err &mdash;</span>
+            </div>
+            <div class="bm-leds" id="bm-leds" aria-label="24-bit activity meter"></div>
+            <div class="bm-scale mono"><span>1</span><span>4b</span><span>8b</span><span>16b</span><span>24</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="exports">
+        <button id="btn-wav" type="button" class="primary">WAV 24-bit (L2)</button>
+        <button id="btn-mp3" type="button">MP3 192k Cartridge</button>
+        <button id="btn-cover" type="button">Cover PNG</button>
+        <button id="btn-json" type="button">Recipe JSON</button>
+      </div>
+      <div class="mono muted tiny" id="export-note">live cover updates with every timeline edit</div>
+    </div>
+  </aside>
+
+  <div class="busy mono hidden" id="busy" role="status" aria-live="polite">working&hellip;</div>
+
+  <!-- ==================== SPECTROGRAM & STFT SETTINGS MODAL ==================== -->
+  <div id="spec-modal" class="agent hidden" role="dialog" aria-modal="true" aria-label="Spectrogram settings">
+    <div class="agent-card spec-card">
+      <div class="agent-head">
+        <span class="agent-title">SPECTROGRAM &amp; STFT SETTINGS</span>
+        <button id="spec-close" type="button" class="agent-x" title="Close" aria-label="Close">&times;</button>
+      </div>
+      <div class="agent-body spec-body">
+        <div class="spec-grid">
+          <div class="spec-col">
+            <div class="spec-section">ANALYSIS PARAMETERS</div>
+            <label class="spec-row">
+              <span>FFT size</span>
+              <select id="spec-fft">
+                <option value="256">256</option>
+                <option value="512">512</option>
+                <option value="1024">1024</option>
+                <option value="2048" selected>2048</option>
+                <option value="4096">4096</option>
+                <option value="8192">8192</option>
+              </select>
+            </label>
+            <label class="spec-row">
+              <span>Window</span>
+              <select id="spec-window">
+                <option value="hann" selected>Hann (&minus;31.5 dB)</option>
+                <option value="blackmanHarris">Blackman-Harris (&minus;92 dB)</option>
+                <option value="nuttall">Nuttall (&minus;93 dB)</option>
+                <option value="hamming">Hamming (&minus;42 dB)</option>
+                <option value="blackman">Blackman (&minus;58 dB)</option>
+                <option value="kaiser">Kaiser (&beta;-tuned)</option>
+                <option value="flatTop">Flat-Top (amp cal)</option>
+                <option value="rect">Rectangular (&minus;13 dB)</option>
+                <option value="cos1">cos&sup1;</option>
+                <option value="cos2">cos&sup2; (&equiv; Hann)</option>
+                <option value="cos3">cos&sup3;</option>
+                <option value="cos4">cos&sup4;</option>
+              </select>
+            </label>
+            <label class="spec-row hidden" id="spec-kaiser-row">
+              <span>Kaiser &beta; <b class="mono" id="spec-kaiser-val">8.0</b></span>
+              <input id="spec-kaiser" type="range" min="1" max="20" step="0.5" value="8">
+            </label>
+            <label class="spec-row">
+              <span>Freq scale</span>
+              <select id="spec-fscale">
+                <option value="auto" selected>Auto (follows Axis)</option>
+                <option value="linear">Linear (Hz)</option>
+                <option value="log">Log (Octave)</option>
+              </select>
+            </label>
+            <label class="spec-check">
+              <input id="spec-reassign" type="checkbox">
+              <span>Enable frequency reassignment</span>
+            </label>
+            <label class="spec-check">
+              <input id="spec-grid-chk" type="checkbox" checked>
+              <span>Show measure grid &amp; Hz/time rulers</span>
+            </label>
+          </div>
+
+          <div class="spec-col">
+            <div class="spec-section">DISPLAY &amp; LEVEL RANGES (dBFS)</div>
+            <label class="spec-row">
+              <span>Color map</span>
+              <select id="spec-cmap">
+                <option value="itwave_emerald" selected>ItWave Emerald</option>
+                <option value="harmor_thermal">Harmor Thermal</option>
+                <option value="harmor_blue">Harmor Blue</option>
+                <option value="green_and_white">RX11 Green &amp; White</option>
+                <option value="color">Companion Color</option>
+                <option value="magma">Magma</option>
+                <option value="inferno">Inferno</option>
+                <option value="viridis">Viridis</option>
+                <option value="gray">Grayscale</option>
+              </select>
+            </label>
+            <label class="spec-row">
+              <span>Display gamma <b class="mono" id="spec-gamma-val">1.00</b></span>
+              <input id="spec-gamma" type="range" min="0.4" max="1.8" step="0.05" value="1">
+            </label>
+            <label class="spec-row">
+              <span>Floor (low) <b class="mono" id="spec-low-val">&minus;80 dB</b></span>
+              <input id="spec-low" type="range" min="-120" max="-10" step="1" value="-80">
+            </label>
+            <label class="spec-row">
+              <span>Ceiling (high) <b class="mono" id="spec-high-val">0 dB</b></span>
+              <input id="spec-high" type="range" min="-30" max="10" step="1" value="0">
+            </label>
+            <label class="spec-row">
+              <span>Display gate <b class="mono" id="spec-gate-val">off</b></span>
+              <input id="spec-gate" type="range" min="-120" max="-10" step="1" value="-120">
+            </label>
+          </div>
+        </div>
+
+        <div class="spec-foot">
+          <button id="spec-reset" type="button" class="ghost">Reset Settings</button>
+          <span class="mono muted tiny">Periodic COLA &middot; 0 dBFS = full-scale sine &middot; Wheel = X-zoom &middot; Shift+Wheel = Y-zoom &middot; Double-click = 1:1 &middot; Tab = Fullscreen Bench</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== AGENT INTERFACE MODAL ==================== -->
+  <div id="agent-panel" class="agent hidden" role="dialog" aria-modal="true" aria-label="Agent interface">
+    <div class="agent-card">
+      <div class="agent-head">
+        <span class="agent-title">AGENT INTERFACE</span>
+        <button id="agent-close" type="button" class="agent-x" title="Close" aria-label="Close">&times;</button>
+      </div>
+      <div class="agent-body">
+        <div class="agent-meta mono">
+          <div><span>bridge</span><b id="agent-bridge">installing&hellip;</b></div>
+          <div><span>toolset</span><b id="agent-toolset">stpg-studio 0.2.0</b></div>
+          <div><span>tools</span><b id="agent-tools">&mdash;</b></div>
+        </div>
+
+        <label class="agent-label">DEEPLINK</label>
+        <div class="agent-copyline">
+          <code id="agent-deeplink" class="mono">&mdash;</code>
+          <button id="agent-copy-link" type="button" class="ghost">copy</button>
+        </div>
+
+        <label class="agent-label">STATE</label>
+        <pre id="agent-state" class="agent-pre mono">&mdash;</pre>
+
+        <label class="agent-label">HANDOFF PROMPT</label>
+        <pre id="agent-prompt" class="agent-pre mono"></pre>
+
+        <div class="agent-actions">
+          <button id="agent-copy-prompt" type="button" class="primary">Copy handoff prompt</button>
+          <a class="agent-plain mono" href="../agent/manifest.json" target="_blank" rel="noopener">manifest.json</a>
+          <span class="agent-plain mono">docs/AGENT-INTERFACE.md</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <pre id="stpg-state" data-schema-version="1" hidden></pre>
+</div>
+
+<script src="../js/vendor/lame.min.js"></script>
+<script type="module" src="./studio.js"></script>
+</body>
+</html>

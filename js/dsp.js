@@ -39,8 +39,10 @@ export function defaultConfig() {
   };
 }
 
+export const MAX_PARTIALS = 2048;
+
 export function buildFreqGrid(cfg) {
-  const P = Math.max(8, Math.min(516, Number(cfg.partials) || 240));
+  const P = Math.max(8, Math.min(MAX_PARTIALS, Number(cfg.partials) || 240));
   const sr = Number(cfg.sr) || 48000;
   const fLo = Math.max(20.0, Number(cfg.fMinHz) || 120.0);
   const fHi = Math.min(0.45 * sr, Math.max(fLo + 50.0, Number(cfg.fMaxHz) || 18500.0));
@@ -59,11 +61,12 @@ export function buildFreqGrid(cfg) {
 
 /**
  * Downsample source RGBA (w x h, top-down) onto bottom-anchored [P, C] partial plane in [0, 1].
- * Applies automatic light-background normalization in `raw` mode, optional `stroke` high-pass,
- * temporal feathering, optional per-column RMS equalization, and finally `+ / -` polarity.
+ * Applies automatic light-background normalization in `raw` mode, `outline` (Scharr gradient +
+ * adaptive percentile sparsity), legacy `stroke` DoG high-pass, temporal feathering, optional
+ * per-column RMS equalization, and finally `+ / -` polarity.
  */
 export function rgbaToConditionedPlane(rgba, srcW, srcH, cfg, polarity = "pos", condModeOverride = null, bypassEq = false) {
-  const P = Math.max(8, Math.min(516, Number(cfg.partials) || 240));
+  const P = Math.max(8, Math.min(MAX_PARTIALS, Number(cfg.partials) || 240));
   const C = Math.max(8, Math.round((Number(cfg.slotDurationS) || 2.0) * (Number(cfg.pps) || 120.0)));
   const mode = condModeOverride || cfg.condMode || "raw";
 
@@ -99,7 +102,12 @@ export function rgbaToConditionedPlane(rgba, srcW, srcH, cfg, polarity = "pos", 
 
   // 2. Mode conditioning
   let edgesTD = new Float32Array(P * C);
-  if (mode === "stroke") {
+  if (mode === "outline") {
+    edgesTD = scharrOutline2D(grayTD, P, C, {
+      targetFill: Number.isFinite(Number(cfg.outlineFill)) ? Number(cfg.outlineFill) : 0.06,
+      thin: cfg.outlineThin !== false,
+    });
+  } else if (mode === "stroke") {
     // Fast separable box-blur local high-pass (unsigned DoG)
     const blurred = boxBlur2D(grayTD, P, C, 4);
     let maxHp = 1e-6;
@@ -278,6 +286,165 @@ export function renderEventOnOffRGBA(onPlane, offPlane, P, C) {
     }
   }
   return rgba;
+}
+
+function scharrOutline2D(gray, H, W, { targetFill = 0.06, thin = true } = {}) {
+  const n = H * W;
+  const out = new Float32Array(n);
+  if (H < 3 || W < 3) return out;
+
+  const gxArr = new Float32Array(n);
+  const gyArr = new Float32Array(n);
+  const mag = new Float32Array(n);
+  let maxMag = 0;
+
+  for (let r = 0; r < H; r++) {
+    const r0 = r > 0 ? r - 1 : 0;
+    const r1 = r;
+    const r2 = r < H - 1 ? r + 1 : H - 1;
+    const o0 = r0 * W, o1 = r1 * W, o2 = r2 * W;
+    for (let c = 0; c < W; c++) {
+      const c0 = c > 0 ? c - 1 : 0;
+      const c1 = c;
+      const c2 = c < W - 1 ? c + 1 : W - 1;
+      const a00 = gray[o0 + c0], a01 = gray[o0 + c1], a02 = gray[o0 + c2];
+      const a10 = gray[o1 + c0],                      a12 = gray[o1 + c2];
+      const a20 = gray[o2 + c0], a21 = gray[o2 + c1], a22 = gray[o2 + c2];
+
+      const gx = (-3 * a00 + 3 * a02 - 10 * a10 + 10 * a12 - 3 * a20 + 3 * a22) * (1 / 32);
+      const gy = (-3 * a00 - 10 * a01 - 3 * a02 + 3 * a20 + 10 * a21 + 3 * a22) * (1 / 32);
+      const m = Math.hypot(gx, gy);
+      const idx = o1 + c1;
+      gxArr[idx] = gx;
+      gyArr[idx] = gy;
+      mag[idx] = m;
+      if (m > maxMag) maxMag = m;
+    }
+  }
+  if (maxMag < 1e-5) return out;
+
+  // Optional 1-pixel directional non-maximum suppression (uses >= so 1px plateaus survive)
+  let work = mag;
+  if (thin) {
+    work = new Float32Array(n);
+    for (let r = 1; r < H - 1; r++) {
+      const row = r * W;
+      for (let c = 1; c < W - 1; c++) {
+        const idx = row + c;
+        const m = mag[idx];
+        if (m <= 1e-6) continue;
+        const ax = Math.abs(gxArr[idx]);
+        const ay = Math.abs(gyArr[idx]);
+        let n1 = 0, n2 = 0;
+        if (ax >= ay * 2.414) {
+          n1 = mag[idx - 1]; n2 = mag[idx + 1];
+        } else if (ay >= ax * 2.414) {
+          n1 = mag[idx - W]; n2 = mag[idx + W];
+        } else if ((gxArr[idx] >= 0) === (gyArr[idx] >= 0)) {
+          n1 = mag[idx - W - 1]; n2 = mag[idx + W + 1];
+        } else {
+          n1 = mag[idx - W + 1]; n2 = mag[idx + W - 1];
+        }
+        if (m >= n1 && m >= n2) work[idx] = m;
+      }
+    }
+  }
+
+  // Adaptive percentile threshold via 256-bin histogram targeting ~4-8% active fill
+  const fill = Math.max(0.02, Math.min(0.25, targetFill));
+  const hist = new Uint32Array(256);
+  const invMax = 1 / maxMag;
+  for (let i = 0; i < n; i++) {
+    const b = Math.min(255, Math.floor(work[i] * invMax * 255));
+    hist[b]++;
+  }
+
+  const targetCount = Math.max(1, Math.round(n * fill));
+  const minFloorBin = 20; // ~0.08 * maxMag noise floor
+  let acc = 0;
+  let thrBin = minFloorBin;
+  for (let b = 255; b >= minFloorBin; b--) {
+    acc += hist[b];
+    if (acc >= targetCount) {
+      thrBin = b;
+      break;
+    }
+  }
+  const thr = thrBin / 255;
+  const span = Math.max(1e-4, 1 - thr);
+
+  for (let i = 0; i < n; i++) {
+    const v = work[i] * invMax;
+    if (v <= thr) continue;
+    const norm = (v - thr) / span;
+    out[i] = Math.pow(Math.min(1, Math.max(0, norm)), 0.72);
+  }
+  return out;
+}
+
+/**
+ * Condition an ordered sequence of RGBA frames according to `condMode`:
+ *   raw | outline | stroke | event | hybrid
+ * Optionally stamps top/bottom boundary pilot rails (`pilots: true`) at fMin (row 0) and fMax (row P-1).
+ */
+export function conditionFrameSequence(frames, cfg, { condMode = "raw", breathing = true, pilots = false } = {}) {
+  const mode = condMode || cfg.condMode || "raw";
+  const P = Math.max(8, Math.min(MAX_PARTIALS, Number(cfg.partials) || 240));
+  const C = Math.max(8, Math.round((Number(cfg.slotDurationS) || 2.0) * (Number(cfg.pps) || 120.0)));
+  let planes = [];
+  let onPlanes = null;
+  let offPlanes = null;
+
+  if (mode === "event" || mode === "hybrid") {
+    const demod = frames.map((f) =>
+      rgbaToConditionedPlane(f.rgba, f.width, f.height, cfg, "pos", "raw", true).plane);
+    const ev = computeEventCameraSequence(demod, P, C, { threshold: 0.05, gain: 1.65, decay: 0.45 });
+    onPlanes = ev.onPlanes;
+    offPlanes = ev.offPlanes;
+    if (mode === "event") {
+      planes = ev.mixPlanes.map((p) => Float32Array.from(p));
+    } else {
+      // hybrid: 25% contour bed + 100% Event-Cam motion (FOURIER-SPEC.md §2)
+      planes = frames.map((f, i) => {
+        const bed = rgbaToConditionedPlane(f.rgba, f.width, f.height, cfg, "pos", "outline", true).plane;
+        const mix = ev.mixPlanes[i];
+        const out = new Float32Array(P * C);
+        for (let k = 0; k < out.length; k++) out[k] = Math.min(1, bed[k] * 0.25 + mix[k]);
+        return out;
+      });
+    }
+    if (breathing) {
+      for (let i = 1; i < planes.length; i += 2) {
+        const pl = planes[i];
+        for (let k = 0; k < pl.length; k++) pl[k] = 1 - pl[k];
+      }
+    }
+  } else {
+    planes = frames.map((f, i) => {
+      const pol = breathing && i % 2 === 1 ? "neg" : "pos";
+      return rgbaToConditionedPlane(f.rgba, f.width, f.height, cfg, pol, mode, true).plane;
+    });
+  }
+
+  if (pilots && P >= 8) {
+    const pilotAmp = 0.72;
+    for (const pl of planes) {
+      for (let c = 0; c < C; c++) {
+        pl[c] = Math.max(pl[c], pilotAmp);
+        pl[(P - 1) * C + c] = Math.max(pl[(P - 1) * C + c], pilotAmp);
+      }
+    }
+  }
+
+  // Compute mean active pixel fill ratio (> 0.05)
+  let active = 0, total = 0;
+  for (const pl of planes) {
+    total += pl.length;
+    for (let k = 0; k < pl.length; k++) if (pl[k] > 0.05) active++;
+  }
+  const fillRatio = total > 0 ? active / total : 0;
+
+  return { planes, onPlanes, offPlanes, P, C, fillRatio };
 }
 
 function boxBlur2D(src, H, W, radius) {

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spectral Studio — layout wireframe</title>
+<style>
+  :root{
+    --bg:#0a0d11; --panel:#0f131a; --panel2:#131922; --line:#1d2531;
+    --text:#c9d3e1; --muted:#6b7787; --green:#38d47a; --amber:#f5a623; --cyan:#48c9f0;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html,body{width:1440px; height:900px; overflow:hidden; background:var(--bg); color:var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; font-size:13px;-webkit-font-smoothing:antialiased}
+  .app{display:grid; grid-template-rows:52px 1fr 196px 30px; height:900px}
+
+  /* ---------- top bar ---------- */
+  .top{display:flex; align-items:center; gap:18px; padding:0 16px; border-bottom:1px solid var(--line); background:var(--panel)}
+  .brand{font-weight:700; letter-spacing:.14em; font-size:12px; color:#e8eef7; white-space:nowrap}
+  .brand span{color:var(--green)}
+  .steps{display:flex; align-items:center; gap:6px; font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; color:var(--muted)}
+  .steps b{color:#dfe7f2; font-weight:500}
+  .steps i{font-style:normal; opacity:.45}
+  .steps .cur b{color:var(--green)}
+  .spacer{flex:1}
+  .proj{font-family:var(--mono); font-size:11px; color:var(--muted)}
+  .proj b{color:var(--text); font-weight:500}
+  .kbd{font-family:var(--mono); font-size:10px; color:var(--muted); border:1px solid var(--line); border-radius:4px; padding:3px 6px}
+  .cta{background:var(--green); color:#04120a; font-weight:700; font-size:11.5px; letter-spacing:.04em;
+    border:0; border-radius:5px; padding:8px 16px; font-family:var(--mono)}
+
+  /* ---------- main ---------- */
+  .main{display:grid; grid-template-columns:56px 1fr 292px; min-height:0}
+
+  .rail{border-right:1px solid var(--line); background:var(--panel); display:flex; flex-direction:column;
+    align-items:center; padding-top:10px; gap:4px}
+  .tool{width:38px; height:38px; border-radius:7px; display:grid; place-items:center; color:var(--muted);
+    font-size:15px; border:1px solid transparent}
+  .tool.on{background:#17251d; border-color:#2a4636; color:var(--green)}
+  .tool.sep{margin-top:6px; border-top:1px solid var(--line); border-radius:0; width:26px; height:10px; color:transparent}
+
+  .stage{position:relative; padding:12px 14px 0; display:flex; flex-direction:column; min-width:0}
+  .stage-head{display:flex; align-items:center; gap:8px; margin-bottom:8px}
+  .vchip{font-family:var(--mono); font-size:10.5px; color:var(--muted); border:1px solid var(--line);
+    background:var(--panel2); border-radius:4px; padding:4px 9px}
+  .vchip.on{color:#dff7ea; border-color:#2a4636; background:#152219}
+  .stage-meta{margin-left:auto; font-family:var(--mono); font-size:10.5px; color:var(--muted)}
+  .canvas{position:relative; flex:1; border:1px solid var(--line); border-radius:6px; overflow:hidden; background:#05070a}
+  .canvas img{width:100%; height:100%; object-fit:cover; opacity:.95; display:block}
+  .canvas .freq{position:absolute; inset:0 0 auto 0; height:100%; pointer-events:none}
+  .glabel{position:absolute; left:8px; font-family:var(--mono); font-size:9.5px; color:#9fb0c4; opacity:.75;
+    text-shadow:0 1px 3px #000}
+  .playhead{position:absolute; top:0; bottom:0; left:41%; width:1px; background:#ffd24c; box-shadow:0 0 8px #ffd24c88}
+  .playhead::after{content:""; position:absolute; top:0; left:-4px; border:4px solid transparent; border-top-color:#ffd24c}
+  .sel{position:absolute; top:0; bottom:0; left:30%; width:18%; background:rgba(72,201,240,.08);
+    border-left:1px solid rgba(72,201,240,.5); border-right:1px solid rgba(72,201,240,.5)}
+  .ruler{height:20px; display:flex; align-items:center; font-family:var(--mono); font-size:9.5px; color:var(--muted); margin-top:4px}
+  .ruler span{flex:1; border-left:1px solid var(--line); padding-left:5px; line-height:1}
+
+  .inspector{border-left:1px solid var(--line); background:var(--panel); overflow:hidden}
+  .sec{padding:12px 14px; border-bottom:1px solid rgba(29,37,49,.7)}
+  .sec h4{font-family:var(--mono); font-size:9.5px; letter-spacing:.16em; color:var(--muted); font-weight:600; margin-bottom:9px}
+  .kv{display:flex; justify-content:space-between; font-family:var(--mono); font-size:11px; margin-bottom:5px; color:#aebbcd}
+  .kv b{color:#e2e9f3; font-weight:500}
+  .chips{display:flex; flex-wrap:wrap; gap:5px}
+  .chip{font-family:var(--mono); font-size:10px; padding:5px 8px; border-radius:4px; border:1px solid var(--line);
+    color:var(--muted); background:var(--panel2)}
+  .chip.on{color:#dff7ea; border-color:#2a4636; background:#152219}
+  .row{display:grid; grid-template-columns:78px 1fr 44px; align-items:center; gap:8px; margin-bottom:8px; font-family:var(--mono); font-size:10.5px; color:var(--muted)}
+  .row b{color:#e2e9f3; font-weight:500; text-align:right}
+  .track{height:4px; border-radius:2px; background:#1b2230; position:relative; overflow:hidden}
+  .track i{position:absolute; inset:0 auto 0 0; background:var(--green); border-radius:2px}
+  .bw{font-family:var(--mono); font-size:10.5px; color:var(--muted); margin-top:2px; display:flex; justify-content:space-between}
+  .bw b{color:var(--green); font-weight:600}
+  .presets{display:flex; gap:5px; margin-top:8px}
+  .presets .chip{flex:1; text-align:center}
+
+  /* ---------- dock ---------- */
+  .dock{border-top:1px solid var(--line); background:var(--panel); display:grid; grid-template-rows:44px 1fr}
+  .transport{display:flex; align-items:center; gap:10px; padding:0 14px; border-bottom:1px solid rgba(29,37,49,.7)}
+  .tbtn{width:30px; height:26px; border-radius:5px; border:1px solid var(--line); background:var(--panel2);
+    color:var(--text); display:grid; place-items:center; font-size:11px}
+  .tbtn.play{background:var(--green); color:#04120a; border-color:var(--green); font-size:13px; width:38px}
+  .time{font-family:var(--mono); font-size:11.5px; color:var(--text); margin-left:4px}
+  .time em{color:var(--muted); font-style:normal}
+  .dock-right{margin-left:auto; display:flex; gap:6px; align-items:center}
+  .out{font-family:var(--mono); font-size:10.5px; padding:6px 11px; border-radius:5px; border:1px solid var(--line);
+    background:var(--panel2); color:#b9c6d6}
+  .out.primary{border-color:#2a4636; background:#152219; color:#dff7ea}
+
+  .strip{display:flex; gap:6px; padding:10px 14px; overflow:hidden; align-items:stretch}
+  .page{width:118px; border:1px solid var(--line); border-radius:5px; background:var(--panel2); overflow:hidden;
+    display:flex; flex-direction:column; flex:0 0 auto}
+  .page.on{border-color:var(--green); box-shadow:0 0 0 1px #38d47a33}
+  .page .ph{display:flex; justify-content:space-between; font-family:var(--mono); font-size:8.5px; color:var(--muted); padding:4px 5px}
+  .page .th{height:46px; background:linear-gradient(160deg,#0d1a12,#081009)}
+  .page .th.a{background:linear-gradient(160deg,#1b3a22,#0a140c)}
+  .page .th.b{background:linear-gradient(160deg,#122033,#070c13)}
+  .page .pf{display:flex; justify-content:space-between; align-items:center; padding:4px 5px; font-family:var(--mono); font-size:8.5px; color:var(--muted)}
+  .tag{border-radius:3px; padding:1px 4px; font-size:8px; letter-spacing:.04em}
+  .tag.pos{background:#13301f; color:#4fd98c}
+  .tag.neg{background:#0e2433; color:#57bbe0}
+
+  .status{display:flex; align-items:center; gap:14px; padding:0 14px; border-top:1px solid var(--line);
+    background:#080b0f; font-family:var(--mono); font-size:10px; color:var(--muted)}
+  .status .ok{color:var(--green)}
+  .status .r{margin-left:auto; display:flex; gap:14px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="brand">SPECTRAL <span>STUDIO</span></div>
+    <div class="steps">
+      <span class="cur"><b>1 Source</b></span><i>→</i>
+      <span><b>2 Shape</b></span><i>→</i>
+      <span><b>3 Listen</b></span><i>→</i>
+      <span><b>4 Ship</b></span>
+    </div>
+    <div class="spacer"></div>
+    <div class="proj">plasma_showreel · <b>12 frames</b></div>
+    <div class="kbd">⌘K</div>
+    <button class="cta">RENDER ▸</button>
+  </header>
+
+  <div class="main">
+    <nav class="rail">
+      <div class="tool on" title="Select / trim">▣</div>
+      <div class="tool" title="Paint spectrum">✎</div>
+      <div class="tool" title="Erase">⌫</div>
+      <div class="tool" title="Grid / snap">▦</div>
+      <div class="tool" title="Pan">⤢</div>
+      <div class="tool sep"></div>
+      <div class="tool" title="Page markers">▤</div>
+      <div class="tool" title="Sync / calibration tone">◎</div>
+      <div class="tool" title="Help">?</div>
+    </nav>
+
+    <section class="stage">
+      <div class="stage-head">
+        <div class="vchip on">Spectrum</div>
+        <div class="vchip">Event cam</div>
+        <div class="vchip">Source frames</div>
+        <div class="vchip">Delta vs. source</div>
+        <div class="stage-meta">6.00 s · 512 rows · log 16 Hz–16.7 kHz</div>
+      </div>
+      <div class="canvas">
+        <img src="shots/mock-canvas.png" alt="">
+        <div class="glabel" style="top:6%">16.7 kHz</div>
+        <div class="glabel" style="top:35%">1.7 kHz</div>
+        <div class="glabel" style="top:62%">430 Hz</div>
+        <div class="glabel" style="top:88%">80 Hz</div>
+        <div class="sel"></div>
+        <div class="playhead"></div>
+      </div>
+      <div class="ruler">
+        <span>0.0 s</span><span>0.5</span><span>1.0</span><span>1.5</span><span>2.0</span>
+        <span>2.5</span><span>3.0</span><span>3.5</span><span>4.0</span><span>4.5</span>
+        <span>5.0</span><span>5.5</span><span>6.0</span>
+      </div>
+    </section>
+
+    <aside class="inspector">
+      <div class="sec">
+        <h4>SOURCE</h4>
+        <div class="kv"><span>plasma_showreel.png</span><b>×12</b></div>
+        <div class="kv"><span>320 × 180</span><b>8 fps</b></div>
+      </div>
+      <div class="sec">
+        <h4>EXTRACTION</h4>
+        <div class="chips">
+          <div class="chip">Edges</div>
+          <div class="chip on">Motion</div>
+          <div class="chip">Luma</div>
+          <div class="chip">Hybrid</div>
+        </div>
+      </div>
+      <div class="sec">
+        <h4>BANDWIDTH</h4>
+        <div class="row"><span>frames/s</span><div class="track"><i style="width:16%"></i></div><b>8</b></div>
+        <div class="row"><span>cols/frame</span><div class="track"><i style="width:16%"></i></div><b>8</b></div>
+        <div class="bw"><span>picture bandwidth</span><b>64 cols/s</b></div>
+        <div class="presets">
+          <div class="chip on">Fluid</div>
+          <div class="chip">Balanced</div>
+          <div class="chip">Legible</div>
+        </div>
+      </div>
+      <div class="sec">
+        <h4>COLOR</h4>
+        <div class="kv"><span>Chroma → blue</span><b>on</b></div>
+        <div class="kv"><span>Polarity</span><b>alternate</b></div>
+        <div class="kv"><span>Sync tone</span><b>1.0 kHz</b></div>
+      </div>
+      <div class="sec" style="border-bottom:0">
+        <h4>RECIPE</h4>
+        <div class="kv"><span>schema</span><b>stpg/1</b></div>
+        <div class="kv"><span>synth</span><b>v3</b></div>
+        <div class="kv"><span>sha256</span><b>4f2a…c9</b></div>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="dock">
+    <div class="transport">
+      <div class="tbtn">|◀</div>
+      <div class="tbtn play">▶</div>
+      <div class="tbtn">⟳</div>
+      <div class="time">0:02.40 <em>/ 0:06.00</em></div>
+      <div class="dock-right">
+        <div class="out">WAV 24-bit</div>
+        <div class="out">MP3 192k</div>
+        <div class="out primary">Cartridge</div>
+      </div>
+    </div>
+    <div class="strip">
+      <div class="page on"><div class="ph"><span>01 · 0.00s</span><span>+</span></div><div class="th a"></div><div class="pf"><span>Plasma</span><span class="tag pos">POS</span></div></div>
+      <div class="page"><div class="ph"><span>02 · 0.50s</span><span>−</span></div><div class="th b"></div><div class="pf"><span>Plasma</span><span class="tag neg">NEG</span></div></div>
+      <div class="page"><div class="ph"><span>03 · 1.00s</span><span>+</span></div><div class="th a"></div><div class="pf"><span>Plasma</span><span class="tag pos">POS</span></div></div>
+      <div class="page"><div class="ph"><span>04 · 1.50s</span><span>−</span></div><div class="th b"></div><div class="pf"><span>Plasma</span><span class="tag neg">NEG</span></div></div>
+      <div class="page"><div class="ph"><span>05 · 2.00s</span><span>+</span></div><div class="th a"></div><div class="pf"><span>Plasma</span><span class="tag pos">POS</span></div></div>
+      <div class="page"><div class="ph"><span>06 · 2.50s</span><span>−</span></div><div class="th b"></div><div class="pf"><span>Plasma</span><span class="tag neg">NEG</span></div></div>
+      <div class="page"><div class="ph"><span>07 · 3.00s</span><span>+</span></div><div class="th a"></div><div class="pf"><span>Plasma</span><span class="tag pos">POS</span></div></div>
+      <div class="page"><div class="ph"><span>08 · 3.50s</span><span>−</span></div><div class="th b"></div><div class="pf"><span>Plasma</span><span class="tag neg">NEG</span></div></div>
+      <div class="page"><div class="ph"><span>09 · 4.00s</span><span>+</span></div><div class="th a"></div><div class="pf"><span>Plasma</span><span class="tag pos">POS</span></div></div>
+      <div class="page"><div class="ph"><span>10 · 4.50s</span><span>−</span></div><div class="th b"></div><div class="pf"><span>Plasma</span><span class="tag neg">NEG</span></div></div>
+      <div class="page"><div class="ph"><span>11 · 5.00s</span><span>+</span></div><div class="th a"></div><div class="pf"><span>Cut</span><span class="tag pos">POS</span></div></div>
+      <div class="page"><div class="ph"><span>12 · 5.50s</span><span>−</span></div><div class="th b"></div><div class="pf"><span>Cut</span><span class="tag neg">NEG</span></div></div>
+    </div>
+  </footer>
+
+  <div class="status">
+    <span class="ok">● ready</span>
+    <span>12 frames · 6.00 s · 844 KB</span>
+    <span>FAS: optional engine, not connected</span>
+    <span class="r"><span>44.1 / 48 / 96 kHz</span><span>peak −0.9 dB</span><span>v0.2 wireframe</span></span>
+  </div>
+</div>
+</body>
+</html>

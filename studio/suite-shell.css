@@ -1,0 +1,609 @@
+/* ============================================================================
+   ItWave — Infinite Compassion Suite Shell & Design Tokens
+   Shared across Studio, Live Synth, Live Mic, Source, and Category Wave.
+   Obsidian void · hairline geometry · 5 causal accents (emerald/cyan/amber/rose/violet)
+   ============================================================================ */
+
+:root {
+  color-scheme: dark;
+
+  --bg:           #05080d;
+  --bg-deep:      #03060a;
+  --panel:        #090e15;
+  --panel-2:      #0e151f;
+  --panel-glass:  rgba(9, 14, 21, 0.88);
+  --surface:      rgba(9, 14, 21, 0.80);
+  --surface-2:    rgba(14, 21, 31, 0.72);
+  --surface-pill: rgba(15, 23, 34, 0.78);
+  --surface-wash: rgba(52, 222, 134, 0.065);
+
+  --line:         rgba(164, 198, 214, 0.095);
+  --line-soft:    rgba(164, 198, 214, 0.055);
+  --line-hover:   rgba(164, 216, 212, 0.24);
+
+  --text:         #dce6f2;
+  --text-strong:  #f2f7fc;
+  --muted:        #8495aa;
+  --muted-soft:   #5d6f85;
+
+  --green:        #34de86;
+  --green-soft:   #6ef2b0;
+  --green-dim:    rgba(52, 222, 134, 0.13);
+  --green-line:   rgba(52, 222, 134, 0.38);
+  --green-glow:   rgba(52, 222, 134, 0.30);
+
+  --cyan:         #42d4eb;
+  --cyan-soft:    #8ee8f7;
+  --cyan-dim:     rgba(66, 212, 235, 0.13);
+  --cyan-line:    rgba(66, 212, 235, 0.40);
+
+  --amber:        #f5a623;
+  --amber-soft:   #ffd07a;
+  --amber-dim:    rgba(245, 166, 35, 0.13);
+  --amber-line:   rgba(245, 166, 35, 0.40);
+
+  --rose:         #f2647d;
+  --rose-soft:    #ff9eb0;
+  --rose-dim:     rgba(242, 100, 125, 0.14);
+  --rose-line:    rgba(242, 100, 125, 0.42);
+  --red:          #f2635c;
+
+  --violet:       #9d74f7;
+  --violet-soft:  #c5adff;
+  --violet-dim:   rgba(157, 116, 247, 0.14);
+  --violet-line:  rgba(157, 116, 247, 0.42);
+
+  --sans:         "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display:      "Space Grotesk", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --mono:         "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --r-sm:         6px;
+  --r-md:         9px;
+  --r-lg:         12px;
+  --r-pill:       999px;
+
+  --ease-out:     cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast:     150ms;
+  --dur-med:      240ms;
+}
+
+/* ---------- Infinite Compassion Triad Switcher Pill ---------- */
+.ic-triad-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.ic-triad {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: rgba(6, 10, 16, 0.85);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1;
+}
+
+.ic-triad-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  color: var(--muted);
+  text-decoration: none;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+
+.ic-triad-item:hover {
+  color: var(--text-strong);
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.ic-triad-item.active {
+  color: var(--text-strong);
+  background: rgba(52, 222, 134, 0.13);
+  border-color: rgba(52, 222, 134, 0.34);
+}
+
+.ic-triad-sep {
+  color: var(--muted-soft);
+  opacity: 0.45;
+  font-size: 10px;
+  user-select: none;
+  padding: 0 1px;
+}
+
+.ic-feed-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--green);
+  opacity: 0.55;
+  flex: none;
+  transition: opacity 120ms, box-shadow 120ms, transform 120ms;
+}
+
+.ic-feed-dot.pulse {
+  opacity: 1;
+  box-shadow: 0 0 8px var(--green);
+  transform: scale(1.25);
+}
+
+/* ---------- ItWave Surface Switcher (Studio · Live Synth · Mic · Air · Wave Poll) ---------- */
+.ic-surfaces {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 7px;
+  border: 1px solid var(--line-soft);
+  background: rgba(7, 12, 18, 0.72);
+  flex: none;
+}
+
+.ic-surf-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 5px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+
+.ic-surf-link:hover {
+  color: var(--text-strong);
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.ic-surf-link.active {
+  color: var(--green-soft);
+  background: var(--green-dim);
+  border-color: var(--green-line);
+}
+
+/* Compact menu button for narrow/mobile viewports */
+.ic-menu-btn {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: rgba(12, 19, 28, 0.82);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ic-popover {
+  position: fixed;
+  top: 50px;
+  left: 12px;
+  z-index: 90;
+  width: min(320px, calc(100vw - 24px));
+  background: rgba(7, 12, 19, 0.96);
+  border: 1px solid var(--line-hover);
+  border-radius: var(--r-lg);
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(16px);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ic-popover.hidden {
+  display: none !important;
+}
+
+.ic-pop-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ic-pop-lbl {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-soft);
+}
+
+.ic-pop-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.ic-pop-link {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: rgba(14, 21, 31, 0.65);
+  color: var(--text);
+  text-decoration: none;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  transition: border-color var(--dur-fast), background-color var(--dur-fast);
+}
+
+.ic-pop-link span {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.ic-pop-link:hover {
+  border-color: var(--line-hover);
+  background: rgba(20, 30, 44, 0.85);
+}
+
+.ic-pop-link.active {
+  border-color: var(--green-line);
+  background: var(--green-dim);
+  color: var(--green-soft);
+}
+
+.ic-pop-triad-row {
+  display: grid;
+  grid-template-columns: 70px 1fr auto;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+
+.ic-pop-triad-row input {
+  width: 100%;
+  background: var(--bg-deep);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 4px 7px;
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.ic-pop-triad-row a {
+  padding: 4px 8px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  color: var(--cyan-soft);
+  text-decoration: none;
+  font-size: 10px;
+}
+
+.ic-pop-triad-row a:hover {
+  border-color: var(--cyan-line);
+  background: var(--cyan-dim);
+}
+
+@media (max-width: 1120px) {
+  .ic-surfaces.ic-collapse-md {
+    display: none;
+  }
+  .ic-menu-btn.ic-collapse-md {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 720px) {
+  .ic-triad {
+    display: none;
+  }
+  .ic-surfaces {
+    display: none;
+  }
+  .ic-menu-btn {
+    display: inline-flex;
+  }
+}
+
+/* ============================================================================
+   Shared 4-Oscillator 3D Isometric Wavetable Rack (Serum 2 x BitWave aesthetic)
+   ============================================================================ */
+.osc-rack {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 8px 10px 9px;
+  background: rgba(5, 8, 13, 0.94);
+  border-top: 1px solid var(--line);
+  min-height: 0;
+}
+
+@media (max-width: 980px) {
+  .osc-rack {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.osc-card {
+  --osc-accent: var(--green);
+  --osc-soft: var(--green-soft);
+  --osc-dim: var(--green-dim);
+  --osc-line: var(--green-line);
+
+  background: linear-gradient(180deg, rgba(12, 18, 27, 0.86) 0%, rgba(7, 11, 17, 0.94) 100%);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 9px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  min-height: 0;
+  transition: border-color var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+
+.osc-card:hover {
+  border-color: rgba(164, 216, 212, 0.20);
+}
+
+.osc-card.is-muted {
+  opacity: 0.48;
+}
+
+.osc-card.is-solo {
+  border-color: var(--osc-line);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03), 0 0 22px -12px var(--osc-accent);
+}
+
+.osc-card[data-osc="0"] {
+  --osc-accent: var(--green);
+  --osc-soft: var(--green-soft);
+  --osc-dim: var(--green-dim);
+  --osc-line: var(--green-line);
+}
+
+.osc-card[data-osc="1"] {
+  --osc-accent: var(--cyan);
+  --osc-soft: var(--cyan-soft);
+  --osc-dim: var(--cyan-dim);
+  --osc-line: var(--cyan-line);
+}
+
+.osc-card[data-osc="2"] {
+  --osc-accent: var(--amber);
+  --osc-soft: var(--amber-soft);
+  --osc-dim: var(--amber-dim);
+  --osc-line: var(--amber-line);
+}
+
+.osc-card[data-osc="3"] {
+  --osc-accent: var(--rose);
+  --osc-soft: var(--rose-soft);
+  --osc-dim: var(--rose-dim);
+  --osc-line: var(--rose-line);
+}
+
+.osc-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.osc-pwr {
+  width: 24px;
+  height: 13px;
+  border-radius: 99px;
+  border: 1px solid var(--osc-line);
+  background: var(--osc-dim);
+  padding: 0;
+  position: relative;
+  flex: none;
+  cursor: pointer;
+}
+
+.osc-pwr::after {
+  content: "";
+  position: absolute;
+  top: 1.5px;
+  right: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--osc-accent);
+  box-shadow: 0 0 6px var(--osc-accent);
+  transition: transform 140ms var(--ease-out), background-color 140ms;
+}
+
+.osc-card.is-muted .osc-pwr {
+  border-color: var(--line);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.osc-card.is-muted .osc-pwr::after {
+  transform: translateX(-10px);
+  background: var(--muted-soft);
+  box-shadow: none;
+}
+
+.osc-id {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--osc-soft);
+  white-space: nowrap;
+}
+
+.osc-sub {
+  font-family: var(--sans);
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.osc-head-acts {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.osc-solo {
+  width: 20px;
+  height: 18px;
+  padding: 0;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.osc-solo.on {
+  background: var(--osc-dim);
+  border-color: var(--osc-line);
+  color: var(--osc-soft);
+}
+
+.osc-scope-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 76px;
+  border-radius: 7px;
+  background: radial-gradient(ellipse 75% 75% at 50% 58%, rgba(16, 26, 36, 0.45), #03060a 80%);
+  border: 1px solid var(--line-soft);
+  overflow: hidden;
+  cursor: ew-resize;
+}
+
+.osc-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.osc-adsr-badge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 44px;
+  height: 22px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: rgba(5, 9, 14, 0.78);
+  padding: 2px;
+  pointer-events: none;
+}
+
+.osc-frame-tag {
+  position: absolute;
+  left: 6px;
+  top: 5px;
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--muted);
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.osc-knobs {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  align-items: center;
+  gap: 4px;
+  padding-top: 2px;
+}
+
+.osc-knob-unit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.osc-knob {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.osc-knob-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.osc-knob-top {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.osc-knob-lbl {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.osc-knob-val {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.osc-sync {
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.06em;
+  padding: 1px 4px;
+  border-radius: 3px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  line-height: 1.25;
+}
+
+.osc-sync.on {
+  border-color: var(--osc-line);
+  background: var(--osc-dim);
+  color: var(--osc-soft);
+}

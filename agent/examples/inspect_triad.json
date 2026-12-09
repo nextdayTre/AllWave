@@ -1,0 +1,114 @@
+{
+  "ok": true,
+  "schemaVersion": 1,
+  "tool": "inspect_triad",
+  "data": {
+    "format": "chime-triad/1",
+    "kind": null,
+    "label": "chime_8ADEFEDA",
+    "domain": "waveform",
+    "widthBits": 64,
+    "nibbles": 16,
+    "framesCount": 4,
+    "lanes": [
+      {
+        "id": "1",
+        "label": "Collapse A -> K (Z = A-K)",
+        "a": "8ADEFEDA85210125",
+        "b": "8ADEFEDA85210125",
+        "op": "SUB",
+        "z": "0000000000000000",
+        "showB": true,
+        "bSync": true
+      },
+      {
+        "id": "2",
+        "label": "Quadrature sin / cos",
+        "a": "8ADEFEDA85210125",
+        "b": "FEDA852101258ADE",
+        "op": "XOR",
+        "z": "74347BFA84048BF0",
+        "showB": true,
+        "bSync": true
+      }
+    ],
+    "collapse": {
+      "lambda": 1,
+      "kappa": 0.95,
+      "latticePull": 0.05,
+      "geometry": "collapse",
+      "residualRms": 0.012,
+      "residualDb": -38.4
+    },
+    "cavity": {
+      "r": 0.45,
+      "R": 1,
+      "eta": 0.45,
+      "sinPsi": 0.45,
+      "cosPsi": 0.893029,
+      "identitySum": 1,
+      "throatHalfH": 0.893029,
+      "solidRingArea": 2.50542
+    },
+    "dyadic": {
+      "sigma": 4,
+      "zeta": -4,
+      "xi": 1,
+      "xiLock": true,
+      "clefM": 1,
+      "harmonicMul": 2,
+      "lcsReduce": true,
+      "lcsGcd": 1,
+      "lfoClef": 0,
+      "effectiveCycles": 2,
+      "recommendedWidthBits": 64,
+      "octaveK": 1,
+      "cycles": 2,
+      "atomBits": 32,
+      "atomHex": "8DFD8202",
+      "cosAtomHex": "FD82028D",
+      "repunitHex": "0000000100000001",
+      "tiledHex": "8DFD82028DFD8202",
+      "cosTiledHex": "FD82028DFD82028D"
+    },
+    "pFamily": {
+      "phaseRad": 0,
+      "phiDeg": 0,
+      "cosPhi": 1,
+      "sinPhi": 0,
+      "quadrant": 1,
+      "iqMatrix": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "bitShiftK": 0
+    },
+    "gabor": {
+      "profile": "physical-archive",
+      "freqAxis": "linear",
+      "bandwidthHz": 11800,
+      "colsPerSec": 32,
+      "pixelRate": 8192,
+      "utilization": 0.6942,
+      "withinLimit": true
+    },
+    "chimeDestination": {
+      "preset": 15,
+      "name": "ItWave Slice — 3D Collapse λ ↔ Plasma-Orb Morph μ",
+      "url": "http://127.0.0.1:8080/?preset=15",
+      "staticUrl": "http://127.0.0.1:8080/?preset=15&static=1",
+      "profile": "physical-archive",
+      "sampleRate": 28000,
+      "condMode": "outline",
+      "preamble": true
+    }
+  },
+  "deeplink": "#stpg=eyJ2IjoxLCJzb3VyY2UiOiJkZW1vIiwiZnJhbWVzIjoxMiwicm93cyI6MjU2LCJjb2xzIjozMiwic2xvdER1ciI6MSwiYnJlYXRoaW5nIjpmYWxzZSwicHJvZmlsZSI6InBoeXNpY2FsLWFyY2hpdmUiLCJmcmVxQXhpcyI6ImxpbmVhciIsImNvbmRNb2RlIjoib3V0bGluZSIsInF1YWRyYXR1cmUiOiJpcSIsInByZWFtYmxlIjp0cnVlLCJwaWxvdHMiOnRydWV9",
+  "warnings": []
+}

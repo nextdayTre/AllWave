@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "schemaVersion": 1,
+  "tool": "encode_payload",
+  "data": {
+    "length": 64,
+    "bits": 512,
+    "base64": "U1QBAwACDAD0AQwAyACzgIABAAAABP+A//+glBVV11EGZt6LP5Ne1eJX8WwD7XJzHDaWf7/XulSMp/zuY0nHbQ==",
+    "hex": "5354010300020c00f4010c00c800b380800100000004ff80ffffa0941555d7510666de8b3f935ed5e257f16c03ed72731c36967fbfd7ba548ca7fcee6349c76d",
+    "crc": 28103
+  },
+  "deeplink": null,
+  "warnings": []
+}

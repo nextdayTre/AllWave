@@ -1,0 +1,25 @@
+{
+  "ok": true,
+  "schemaVersion": 1,
+  "tool": "resolve_deeplink",
+  "data": {
+    "state": {
+      "v": 1,
+      "source": "demo",
+      "frames": 12,
+      "rows": 512,
+      "cols": 12,
+      "slotDur": 0.5,
+      "breathing": true,
+      "profile": "musical-log",
+      "freqAxis": "log",
+      "condMode": "raw",
+      "quadrature": "off",
+      "preamble": false,
+      "pilots": false,
+      "speed": 1
+    }
+  },
+  "deeplink": null,
+  "warnings": []
+}

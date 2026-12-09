@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Engine conformance — Spectral Timeline</title>
+<style>
+  :root{
+    --bg:#0a0d11; --panel:#0f131a; --line:#1d2531; --text:#c9d3e1; --muted:#6b7787;
+    --green:#38d47a; --red:#f2564d; --amber:#f5a623;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,"Segoe UI",sans-serif;
+    font-size:13px;padding:26px 30px 40px;-webkit-font-smoothing:antialiased}
+  h1{font-size:15px;letter-spacing:.16em;color:#e8eef7;font-weight:700}
+  h1 span{color:var(--green)}
+  .sub{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:6px;letter-spacing:.04em}
+  .grid{display:grid;grid-template-columns:1fr 380px;gap:22px;margin-top:22px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .card h2{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--muted);
+    font-weight:600;padding:11px 14px;border-bottom:1px solid var(--line)}
+  table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px}
+  td{padding:8px 14px;border-bottom:1px solid rgba(29,37,49,.6);vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  td.k{color:#9aa8bb;width:52%}
+  td.v{color:#e2e9f3;text-align:right;white-space:nowrap}
+  .pass{color:var(--green)} .fail{color:var(--red)}
+  .pill{display:inline-block;font-size:9px;letter-spacing:.08em;padding:2px 6px;border-radius:3px;
+    margin-left:8px;vertical-align:1px}
+  .pill.p{background:#13301f;color:#4fd98c} .pill.f{background:#331413;color:#f2564d}
+  canvas{display:block;width:100%;height:200px;background:#05070a}
+  .foot{display:flex;gap:8px;align-items:center;margin-top:18px;font-family:var(--mono);font-size:11px;color:var(--muted)}
+  button{font-family:var(--mono);font-size:11px;padding:8px 14px;border-radius:5px;border:1px solid var(--line);
+    background:#131922;color:#c9d3e1}
+  button.primary{background:var(--green);color:#04120a;border-color:var(--green);font-weight:700}
+  .note{font-family:var(--mono);font-size:10px;color:var(--muted);line-height:1.7;margin-top:14px}
+  .led{width:8px;height:8px;border-radius:50%;background:#38414f;display:inline-block;margin-right:6px}
+  .led.on{background:var(--green);box-shadow:0 0 8px #38d47a88}
+</style>
+</head>
+<body>
+  <h1>ENGINE <span>CONFORMANCE</span></h1>
+  <div class="sub">AudioEngine contract · worklet-additive · level model trim · live == export</div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>CHECKS</h2>
+      <table id="tbl"><tbody></tbody></table>
+    </div>
+    <div class="card">
+      <h2>LIVE ENGINE (analyser, post-trim, post-knee)</h2>
+      <canvas id="spec" width="760" height="400"></canvas>
+      <div style="padding:10px 14px;font-family:var(--mono);font-size:10.5px;color:var(--muted)" id="liveinfo">—</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <button id="play" class="primary">▶ Play through the engine</button>
+    <button id="again">Re-run checks</button>
+    <span id="status"><span class="led"></span>idle</span>
+  </div>
+  <div class="note" id="note"></div>
+
+  <script type="module" src="./lab.js"></script>
+</body>
+</html>

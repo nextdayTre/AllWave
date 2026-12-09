@@ -1,0 +1,52 @@
+# llms.txt — Spectral Studio
+
+> Images become audio whose spectrum is the image. Deterministic synthesis, analytic level model,
+> and a 64-byte payload that rides in the cover art.
+
+## Canonical entry points
+
+- [AGENTS.md](AGENTS.md) — onboarding: mental model, invariants, acceptance commands
+- [docs/AGENT-INTERFACE.md](docs/AGENT-INTERFACE.md) — normative contract: envelope, tools, errors, deeplink grammar, CLI
+- [agent/manifest.json](agent/manifest.json) — generated tool catalogue (schemas, limits, defaults)
+- [agent/examples/build_timeline.json](agent/examples/build_timeline.json) — a real success envelope
+
+## Drive it
+
+```sh
+node scripts/agent-cli.mjs manifest
+node scripts/agent-cli.mjs build-timeline --source demo --json
+node scripts/agent-cli.mjs render-audio --source demo --format wav --out demo.wav
+node scripts/agent-cli.mjs decode-payload --wav demo.wav --json
+node scripts/agent-cli.mjs inspect-triad --hex 8ADEFEDA85210125 --octave-k 2 --width-bits 256 --json
+node scripts/agent-cli.mjs deeplink --frames 12 --rows 512
+```
+
+`--json` prints only the envelope. Exit codes: 0 ok, 2 usage, 3 tool error, 4 internal.
+
+MCP (stdio, JSON-RPC 2.0): `npm run mcp` exposes the same 8 tools; `tools/list` and `tools/call`.
+
+In the page (`/studio/`): `window.__stpg` — `getState()`, `setState({source, vector, profile, rows, cols, slotDur, ...})`,
+`play()/pause()/setClock()/step()`, `call(tool, args)`, `subscribe()`.
+Readiness: `body[data-agent-ready="true"]`; state: `#stpg-state`; links: `#stpg=<base64url>`.
+
+## Verify it
+
+```sh
+node scripts/gen-agent-artifacts.mjs --check && node test_agent.mjs && node scripts/agent-cli.mjs selftest && node review/verify_mcp.mjs
+```
+
+## Truth
+
+- `src/agent/tools.mjs` — the tool registry (single source of truth, 8 tools, v0.2.0)
+- `src/agent/triad.mjs` — `chime-triad/1` / `stpg-vec/1` / `.bitwave.json` parser, bitwise octave-tiling, Klein $V_4$, Quadrature Endomorphism
+- `src/agent/build.mjs` — frames → planes → trim → timeline
+- `src/agent/deeplink.mjs` — `#stpg=` codec
+- `studio/payload.js` & `src/engine/preamble.js` — the 64-byte L2 payload & Slot-0 acoustic preamble codec
+- `src/engine/` — the deterministic synthesis kernel & Tracklist / Cavity bus (`tracks.js`)
+
+## Notes
+
+- PNG only for headless file input; JPEG/WebP need the browser.
+- `rows × cols/s ≤ ~16 kHz` is a hard information bound.
+- MCP stdio is live (`npm run mcp`); tool failures are in-band (`ok:false`), never `isError:true`.
+- Downstream 3D destination: **The Ramanujan Chime** (`C:\Users\trevor\Documents\Ramanujan Sphere`, `http://127.0.0.1:8080/?preset=15`) natively decodes ItWave's 64-byte L2 Slot-0 acoustic preamble + WAV/MP3 STFT on its $z = 0$ slice (`ItWave Morph μ`, Canny outline, live monitor audio with pure-volume mute, STFT-driven `λ: 1 → 0` 3D Morlet/Klein-$V_4$ unwind, and ModMatrix `tap_itwave`). See [AGENTS.md](AGENTS.md) and [docs/SUITE-CAUSALITY.md](docs/SUITE-CAUSALITY.md).

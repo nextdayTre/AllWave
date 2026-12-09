@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05080d">
+<title>ItWave — Image → Air</title>
+<link rel="stylesheet" href="./suite-shell.css">
+<style>
+  :root{
+    color-scheme: dark;
+    --bg:#05070a; --panel:#0b1016; --line:#1b2530; --line-2:#27333f;
+    --ink:#e6edf6; --muted:#7d8b9c; --green:#39ff9e; --blue:#5aa7ff;
+    --r:12px; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    background:var(--bg); color:var(--ink); overflow:hidden;
+    font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    display:flex; flex-direction:column;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right)
+            env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  header{display:flex; align-items:center; gap:10px; padding:10px 14px 8px;
+         border-bottom:1px solid var(--line); flex:0 0 auto}
+  header a{
+    display:flex; align-items:center; gap:6px; text-decoration:none;
+    color:var(--muted); font-size:13px; border:1px solid var(--line-2);
+    padding:7px 11px; border-radius:9px;
+  }
+  h1{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  #status{margin-left:auto;font:12px/1 var(--mono);color:var(--muted);
+          max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #stage{position:relative;flex:1 1 auto;min-height:0;background:#000;overflow:hidden}
+  #plot{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  #empty{position:absolute;inset:0;display:flex;flex-direction:column;
+         align-items:center;justify-content:center;gap:14px;padding:28px;text-align:center}
+  #empty.gone{display:none}
+  #empty p{color:var(--muted);font-size:13.5px;max-width:30ch;line-height:1.5}
+  #preview{max-width:min(72%,220px);max-height:38%;border-radius:10px;
+           border:1px solid var(--line-2);display:none}
+  #preview.on{display:block}
+  #bar{flex:0 0 auto;display:flex;gap:10px;align-items:center;
+       padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+       border-top:1px solid var(--line);background:var(--panel)}
+  .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
+       min-height:52px;border-radius:var(--r);border:1px solid var(--line-2);
+       background:#111a23;color:var(--ink);font-size:15px;font-weight:600}
+  .btn:active{transform:scale(.985)}
+  .btn.primary{background:#0f2a1f;border-color:#1f6b48;color:var(--green)}
+  .btn:disabled{opacity:.38}
+  .btn .k{font:10px/1 var(--mono);color:var(--muted);letter-spacing:.1em}
+  #hint{position:absolute;inset:auto 0 0 0;padding:10px 14px;font:12px/1.45 var(--mono);
+        color:var(--muted);background:linear-gradient(transparent,rgba(0,0,0,.72));
+        pointer-events:none;opacity:0;transition:opacity .4s}
+  #hint.on{opacity:1}
+</style>
+</head>
+<body>
+  <header>
+    <h1>ItWave Source</h1>
+    <div id="suite-nav-mount"></div>
+    <span id="status">no image</span>
+  </header>
+
+  <div id="stage">
+    <canvas id="plot"></canvas>
+    <div id="empty">
+      <img id="preview" alt="">
+      <button class="btn primary" id="pick" style="max-width:320px">Choose an image</button>
+      <p>An image becomes audio whose spectrum is the image. It plays here and draws in the same display as the microphone.</p>
+    </div>
+    <div id="hint">tap to freeze · pinch to zoom time</div>
+  </div>
+
+  <div id="bar">
+    <button class="btn primary" id="btn-play" disabled>▶ Play <span class="k">—</span></button>
+    <button class="btn" id="btn-again" disabled>⟲ Again</button>
+  </div>
+
+  <input id="file" type="file" accept="image/*" hidden>
+<script type="module" src="./source.js"></script>
+</body>
+</html>

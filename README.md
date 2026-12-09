@@ -1,47 +1,77 @@
-# Spectral Timeline (Powered by Fragment Audio Server)
+# ItWave — Spectral Studio (*The Infinite Compassion*)
 
-A **Resolve-style image-to-spectrogram timeline frontend** built for **GitHub Pages**, streaming real-time vertical RGBA slices directly to the native C11 **[Fragment Audio Server (`grz0zrg/fas`)](https://github.com/grz0zrg/fas)** over `ws://127.0.0.1:3003` — with Endomorphic `+ / −` Breathing polarity, `secp256k1` `K / K·G` uniform pixel-box cards, BPM-synced `Tri → Cir → Tri → Sq` morph animation, 4-state Seam Deltas, and one-click stitched PNG strip / offline WAV export.
-
-**Live App (GitHub Pages):** https://nextdaytre.github.io/spectral-timeline/
+**Images, live video, and discrete registers as deterministic audio whose spectrum *is* the visual.**
+100% browser-native `AudioWorklet` additive synthesis (zero external audio server required), paired with a Two-View DAW & Optical Bench, a 4-Oscillator 3D Isometric Wavetable Rack, live Webcam/Screen Klein $V_4$ synthesis, Pre-Flight Codec/Dither Mastering, mobile air-gap mic/source tools, and an 8-tool Agent CLI & MCP stdio interface.
 
 ---
 
-## Showreel & Synth-Cartridge `.mp3` Sharing
+## Suite Triage — *The Infinite Compassion* (Ramanujan Chime ⇌ BitWave ⇌ ItWave)
 
-* **1-Click `★ Showreel Demos` (Top Bar):**
-  1. **Shape Morph (`120 BPM · 24f`):** `Tri → Cir → Tri → Sq` breathing morph at 8 fps with Event-Cam & phosphor trails.
-  2. **Plasma Sphere + Aura + Cut (`24f`):** 100% original procedural expanding cyan energy sphere + flickering golden aura + beat-16 hard cut (demonstrates stereo Event-Cam `+ON / −OFF`, `Chroma → FAS Blue` timbre split, and automatic `★CUT` detection).
-  3. **`secp256k1` `K / K·G` Breathing:** Uniform `3×22` pixel-box scalar-multiplication chain.
-* **Dual-Layer `APIC` MP3 Cartridge (`Export / Strip / WAV` Tab):**
-  * Click **`Export Cartridge (.mp3)`** to encode a tiny shareable MP3 (`64–128 kbps`, pure-JS via vendored `lamejs`) whose `512×512` `APIC` cover art embeds the exact lossless expansion math in **Layer 1 (PNG `tEXt`)** and **Layer 2 (JPEG-resilient `8×8` macro-block strip with CRC16)**.
-  * Drop any Cartridge `.mp3` back onto the page to re-expand it into crisp 512-oscillator video + audio and toggle **`A: Blurry MP3`** vs. **`B: Expanded`** live!
+Part of the unified **3D ⇌ 1D ⇌ 2D/4D** Fourier architecture ($\mathcal{S}_d(N) = A_d \cdot (\cos\theta_N, \sin\theta_N)$):
 
-## Quick Start with Fragment Audio Server (`fas.exe`)
+| Tool | Dimension & Role | Primary Surface | Bridge Status | Deep Reference |
+|---|---|---|---|---|
+| **The Ramanujan Chime** | **3D** continuous hollow-sphere vessel & Morlet generator (`λ, κ` collapse; Preset `#15` $z=0$ ItWave slice) | WebGL vessel + harmonic engine | **Live ⇌ BitWave & ItWave** (`chime-triad/1`, `stpg-vec/1`, Slot-0 L2 WAV/MP3) | `Ramanujan Sphere/docs/VESSEL-CALCULUS.md` · `TRIAD-COMPRESSION-BRIDGE.md` |
+| **BitWave** | **1D** discrete Base-16 × 4-bit phase-ring register, binary lane algebra & frame recorder (intentionally FFT-free) | `bitwave-v2.html` + CLI / MCP | **Live ⇌ Chime & ItWave** (`BroadcastChannel('bitwave-feed')`, `.bitwave.json`) | `BitWave/docs/BITWAVE-ECOSYSTEM-MAP.md` · `BitWave/docs/BITWAVE-SEED-CALCULUS.md` |
+| **ItWave** | **2D/4D** configurable linear/log spectrogram DAW, continuous ISTFT synthesizer, live webcam/screen Klein $V_4$ synth & physical acoustic/radio carrier | `studio/` UI + CLI + `#stpg=` + MCP | **Live ⇌ Chime & BitWave** (`chime-triad/1`, `stpg-vec/1`, `itwave-slice/1`, Slot-0 L2) | [`docs/FOURIER-SPEC.md`](docs/FOURIER-SPEC.md) · [`docs/SUITE-CAUSALITY.md`](docs/SUITE-CAUSALITY.md) |
 
-1. Download **`fas-2.0.2-x86_64-win.zip`** from https://github.com/grz0zrg/fas/releases/tag/v2.0.2 and extract into `fas_bin/` (or run `start_fas.bat` in your local clone).
-2. Start FAS:
-   ```cmd
-   start_fas.bat
-   ```
-   *(Optional: pass `--render my_recording` to record FAS's native audio output directly to disk.)*
-3. Open **https://nextdaytre.github.io/spectral-timeline/** and click **`Connect FAS`** in the top bar (works directly from HTTPS GitHub Pages to loopback `ws://127.0.0.1:3003`!).
-4. Arrange clips in the Media Bay / Timeline, toggle **`Breathing (+/−)`**, switch **`FAS Synth Method`** live (`Additive`, `Spectral afSTFT`, `FM`, `Subtractive`, `Formant`, `Modal`, `Wavetable`), and press **`Space`** to play!
+---
+
+## Quick Start
+
+```sh
+npm run serve
+```
+
+Then open any of the five unified surfaces (all linked via the topbar switcher):
+- **Spectral Studio:** `http://127.0.0.1:4173/studio/` — Multi-track timeline + 4-Oscillator 3D Isometric Rack, **`Tab`** / **`Pop Out ↗`** for the Expanded Fullscreen Optical Bench (`PCM ⇌ Spec`, Marquee `Hz × ms × dBFS` measurement), and **`Export`** for the slide-over Arc Cover & Pre-Flight Mastering drawer (**MP3 Codec Preview + `Solo Artifacts`**, **Cover JPEG L2 Stress Check**, and **TPDF / `Visual > fMax` Dither + 24-Bit Meter**).
+- **Live Adaptive Synth:** `http://127.0.0.1:4173/studio/synth.html` — Real-time Webcam / Screen / Test Pattern → 4-Voice Dynamic-Adaptive ADSR Klein $V_4$ `AudioWorklet` (`+cos` Sustain, `+sin` Grain, `I/Q` Overlap, `−cos` Active Edge-Brake) → `V4` causal bridge ribbon → Live STFT waterfall + L2 WAV capture.
+- **Live Mic & Image → Air:** `http://127.0.0.1:4173/studio/live.html` & `studio/source.html` — Phone-first shared `SpectrogramField` display (`npm run phone` sets up `adb reverse tcp:4173 tcp:4173` for Android secure-context mic/camera access).
+- **Category Wave (Acoustic Consensus):** `http://127.0.0.1:4173/studio/consensus.html` — Anonymous classroom/group waveshaping polls, Host FM Trust Vector & `Ø` trivia nulling ([`docs/ACOUSTIC-CONSENSUS.md`](docs/ACOUSTIC-CONSENSUS.md)).
+
+---
+
+## Agent Interface (CLI · MCP · Browser Bridge)
+
+One shared 8-tool registry ([`src/agent/tools.mjs`](src/agent/tools.mjs)) serves the Node CLI, MCP stdio (`npm run mcp`), `#stpg=` deeplinks, and the in-page `window.__stpg` bridge:
+
+```sh
+node scripts/agent-cli.mjs manifest
+node scripts/agent-cli.mjs build-timeline --source demo --json
+node scripts/agent-cli.mjs render-audio --source demo --format wav --out demo.wav
+node scripts/agent-cli.mjs decode-payload --wav demo.wav --json
+node scripts/agent-cli.mjs inspect-triad --hex 8ADEFEDA85210125 --octave-k 2 --width-bits 256 --json
+node scripts/agent-cli.mjs deeplink --frames 12 --rows 512
+```
+
+- Onboarding: [`AGENTS.md`](AGENTS.md) · Contract: [`docs/AGENT-INTERFACE.md`](docs/AGENT-INTERFACE.md) · UI guide: [`studio/README.md`](studio/README.md) · Catalogue: [`agent/manifest.json`](agent/manifest.json)
+
+---
+
+## Verification
+
+```sh
+npm test               # core DSP, engine, payload, agent, spectrofield, adaptive ADSR, mastering & consensus
+npm run verify         # checked-in agent artifacts + agent suite + CLI selftest + 26 MCP checks
+npm run check:synth    # Live Synth AudioWorklet + real emerald STFT + 4-Osc 3D stacks
+npm run test:live      # Galaxy A16 portrait/landscape Live Mic + MediaStream + Source checks
+npm run verify:bridge  # 24 Studio bridge & #stpg= deeplink checks (requires `npm run serve`)
+```
 
 ---
 
 ## Folder Map
 
 ```text
-spectral-timeline/
-├── index.html          # Main Resolve-style dark UI with FAS top bar & live telemetry
-├── style.css           # Stylesheet
-├── start_fas.bat       # One-click local launcher for Fragment Audio Server (fas.exe)
-├── js/
-│   ├── fas_client.js   # Exact grz0zrg/fas v2.0.2 binary WebSocket protocol client & 60fps slicer
-│   ├── glyph_grid.js   # Pure-JS BigInt secp256k1 + 5x7 uniform pixel-box + Polar-SDF shape morph
-│   ├── dsp.js          # Conditioning, +/− polarity, 4-state Seam Deltas, & optional offline WAV fallback
-│   ├── synth_worker.js # Optional offline WAV Web Worker
-│   └── app.js          # Resolve-style UI controller & live FAS streamer
-├── test_node.mjs       # Zero-dep Node test suite (`node test_node.mjs`)
-└── .nojekyll           # Direct static serving on GitHub Pages
+itwave/
+├── studio/             # Unified 5-surface obsidian UI (index, synth, live, source, consensus + osc-rack & suite-nav)
+├── src/
+│   ├── engine/         # Pure DSP: additive-core, worklet-engine, adaptive-adsr, mastering, stft, spectrofield, tracks, consensus
+│   └── agent/          # 8-tool registry, triad parser, timeline builder, deeplink codec, PNG/MP3 helpers
+├── scripts/            # agent-cli.mjs, mcp-server.mjs, gen-agent-artifacts.mjs, phone-loop.mjs
+├── agent/              # Generated manifest.json + canonical per-tool example envelopes
+├── docs/               # FOURIER-SPEC, SUITE-CAUSALITY, AGENT-INTERFACE, ACOUSTIC-CONSENSUS, MOBILE-RECON
+├── review/             # Dev server + headless Chrome verification harnesses
+├── js/                 # Legacy DSP, glyph_grid showreels, vendored lamejs & MP3 cartridge helpers
+└── index.html          # Legacy Resolve-style Fragment Audio Server (fas.exe) frontend (preserved for reference)
 ```

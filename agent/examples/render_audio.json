@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "schemaVersion": 1,
+  "tool": "render_audio",
+  "data": {
+    "format": "wav",
+    "bytes": 864044,
+    "sha256": "ca9af459ed8fa724b57c26aace0bdc1303cb6cd05cdcc7b7a8da1b0d63a23464",
+    "durationS": 6,
+    "sampleRate": 48000,
+    "path": null
+  },
+  "deeplink": "#stpg=eyJ2IjoxLCJzb3VyY2UiOiJkZW1vIiwiZnJhbWVzIjoxMiwicm93cyI6MTI4LCJjb2xzIjo4LCJzbG90RHVyIjowLjUsImJyZWF0aGluZyI6dHJ1ZX0",
+  "warnings": []
+}

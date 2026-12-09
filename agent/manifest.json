@@ -1,0 +1,610 @@
+{
+  "ok": true,
+  "schemaVersion": 1,
+  "tool": "manifest",
+  "data": {
+    "id": "stpg-studio",
+    "version": "0.2.0",
+    "schemaVersion": 1,
+    "deeplink": {
+      "key": "stpg",
+      "version": 1,
+      "grammar": "#stpg=<base64url JSON>"
+    },
+    "defaults": {
+      "v": 1,
+      "source": "demo",
+      "frames": 12,
+      "rows": 512,
+      "cols": 12,
+      "slotDur": 0.5,
+      "breathing": true,
+      "profile": "musical-log",
+      "freqAxis": "log",
+      "condMode": "raw",
+      "quadrature": "off",
+      "preamble": false,
+      "pilots": false,
+      "speed": 1
+    },
+    "triad": {
+      "schemas": [
+        "chime-triad/1",
+        "stpg-vec/1",
+        "bitwave-v1..5",
+        "l2-64b"
+      ],
+      "profiles": [
+        "musical-log",
+        "mobile-air",
+        "radio-narrow",
+        "physical-archive"
+      ],
+      "chimeDestination": {
+        "preset": 15,
+        "name": "ItWave Slice — 3D Collapse λ ↔ Plasma-Orb Morph μ",
+        "url": "http://127.0.0.1:8080/?preset=15",
+        "staticUrl": "http://127.0.0.1:8080/?preset=15&static=1",
+        "profile": "physical-archive",
+        "sampleRate": 28000,
+        "condMode": "outline",
+        "preamble": true
+      }
+    },
+    "errorCodes": [
+      "E_UNKNOWN_TOOL",
+      "E_BAD_ARGS",
+      "E_EMPTY_INPUT",
+      "E_BAD_ENUM",
+      "E_TOO_LARGE",
+      "E_UNSUPPORTED",
+      "E_INTERNAL"
+    ],
+    "tools": [
+      {
+        "name": "manifest",
+        "title": "Tool manifest",
+        "description": "Return the tool catalogue, schema version and deeplink grammar.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputKeys": [
+          "tools"
+        ]
+      },
+      {
+        "name": "build_timeline",
+        "title": "Build a timeline",
+        "description": "Turn demo frames, image files, tuning-fork calibration cards, or Triad vectors (chime-triad/1, stpg-vec/1, .bitwave.json, hex) into planes, level-model trim and a validated timeline.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string",
+              "enum": [
+                "demo",
+                "files",
+                "tuning-fork",
+                "vector"
+              ]
+            },
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "vector": {
+              "description": "chime-triad/1 JSON, stpg-vec/1 JSON, .bitwave.json, or bare hex registers (when source=vector)"
+            },
+            "hex": {
+              "type": "string",
+              "description": "Hex register shortcut when source=vector"
+            },
+            "frames": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 256
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 64,
+              "maximum": 2048
+            },
+            "cols": {
+              "type": "integer",
+              "minimum": 8,
+              "maximum": 512
+            },
+            "slotDur": {
+              "type": "number",
+              "minimum": 0.0625,
+              "maximum": 8
+            },
+            "breathing": {
+              "type": "boolean"
+            },
+            "profile": {
+              "type": "string",
+              "enum": [
+                "musical-log",
+                "mobile-air",
+                "radio-narrow",
+                "physical-archive"
+              ]
+            },
+            "freqAxis": {
+              "type": "string",
+              "enum": [
+                "log",
+                "linear"
+              ]
+            },
+            "condMode": {
+              "type": "string",
+              "enum": [
+                "raw",
+                "outline",
+                "stroke",
+                "event",
+                "hybrid"
+              ]
+            },
+            "quadrature": {
+              "type": "string",
+              "enum": [
+                "off",
+                "pulse",
+                "iq"
+              ]
+            },
+            "preamble": {
+              "type": "boolean"
+            },
+            "pilots": {
+              "type": "boolean"
+            },
+            "speed": {
+              "type": "number",
+              "minimum": 0.125,
+              "maximum": 8
+            },
+            "sampleRate": {
+              "type": "integer",
+              "minimum": 8000,
+              "maximum": 96000
+            }
+          },
+          "additionalProperties": false
+        },
+        "outputKeys": [
+          "rows",
+          "cols",
+          "slotDur",
+          "frames",
+          "durationS",
+          "level",
+          "trim"
+        ]
+      },
+      {
+        "name": "render_audio",
+        "title": "Render audio",
+        "description": "Render the timeline to WAV (24-bit) or MP3 and report size + sha256. Supports Slot-0 L2 acoustic preamble compatible with The Ramanujan Chime Preset #15. Does not play it.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string",
+              "enum": [
+                "demo",
+                "files",
+                "tuning-fork",
+                "vector"
+              ]
+            },
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "vector": {
+              "description": "chime-triad/1 JSON, stpg-vec/1 JSON, .bitwave.json, or bare hex registers (when source=vector)"
+            },
+            "hex": {
+              "type": "string",
+              "description": "Hex register shortcut when source=vector"
+            },
+            "frames": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 256
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 64,
+              "maximum": 2048
+            },
+            "cols": {
+              "type": "integer",
+              "minimum": 8,
+              "maximum": 512
+            },
+            "slotDur": {
+              "type": "number",
+              "minimum": 0.0625,
+              "maximum": 8
+            },
+            "breathing": {
+              "type": "boolean"
+            },
+            "profile": {
+              "type": "string",
+              "enum": [
+                "musical-log",
+                "mobile-air",
+                "radio-narrow",
+                "physical-archive"
+              ]
+            },
+            "freqAxis": {
+              "type": "string",
+              "enum": [
+                "log",
+                "linear"
+              ]
+            },
+            "condMode": {
+              "type": "string",
+              "enum": [
+                "raw",
+                "outline",
+                "stroke",
+                "event",
+                "hybrid"
+              ]
+            },
+            "quadrature": {
+              "type": "string",
+              "enum": [
+                "off",
+                "pulse",
+                "iq"
+              ]
+            },
+            "preamble": {
+              "type": "boolean"
+            },
+            "pilots": {
+              "type": "boolean"
+            },
+            "speed": {
+              "type": "number",
+              "minimum": 0.125,
+              "maximum": 8
+            },
+            "sampleRate": {
+              "type": "integer",
+              "minimum": 8000,
+              "maximum": 96000
+            },
+            "format": {
+              "type": "string",
+              "enum": [
+                "wav",
+                "mp3"
+              ]
+            },
+            "bitrate": {
+              "type": "integer",
+              "minimum": 64,
+              "maximum": 320
+            },
+            "outPath": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "outputKeys": [
+          "format",
+          "bytes",
+          "sha256",
+          "durationS",
+          "sampleRate",
+          "path"
+        ]
+      },
+      {
+        "name": "encode_payload",
+        "title": "Encode payload",
+        "description": "Build the 64-byte L2 macro-block payload (magic, header, trim, CRC16).",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "rows": {
+              "type": "integer"
+            },
+            "cols": {
+              "type": "integer"
+            },
+            "slotDurS": {
+              "type": "number"
+            },
+            "numSlots": {
+              "type": "integer"
+            },
+            "gain": {
+              "type": "number"
+            },
+            "knee": {
+              "type": "number"
+            },
+            "brightness": {
+              "type": "number"
+            },
+            "density": {
+              "type": "number"
+            },
+            "seed": {
+              "type": "integer"
+            },
+            "breathing": {
+              "type": "boolean"
+            },
+            "linearAxis": {
+              "type": "boolean"
+            },
+            "outline": {
+              "type": "boolean"
+            },
+            "quadrature": {
+              "type": "boolean"
+            },
+            "pilots": {
+              "type": "boolean"
+            },
+            "trim": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "outputKeys": [
+          "length",
+          "bits",
+          "base64",
+          "hex",
+          "crc"
+        ]
+      },
+      {
+        "name": "decode_payload",
+        "title": "Decode payload",
+        "description": "Decode the 64-byte L2 payload from base64, hex, or a WAV file's Slot-0 acoustic preamble and verify its magic and CRC16.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "base64": {
+              "type": "string"
+            },
+            "hex": {
+              "type": "string"
+            },
+            "wavPath": {
+              "type": "string",
+              "description": "Path to a WAV file carrying a Slot-0 acoustic L2 preamble"
+            },
+            "profile": {
+              "type": "string",
+              "enum": [
+                "musical-log",
+                "mobile-air",
+                "radio-narrow",
+                "physical-archive",
+                "auto"
+              ]
+            },
+            "freqAxis": {
+              "type": "string",
+              "enum": [
+                "log",
+                "linear"
+              ]
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 40,
+              "maximum": 2048
+            },
+            "durationS": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 8
+            },
+            "fMinHz": {
+              "type": "number"
+            },
+            "fMaxHz": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "outputKeys": [
+          "valid",
+          "reason",
+          "fields"
+        ]
+      },
+      {
+        "name": "build_deeplink",
+        "title": "Build deeplink",
+        "description": "Canonical #stpg= link for a project state.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string",
+              "enum": [
+                "demo",
+                "files",
+                "tuning-fork",
+                "vector"
+              ]
+            },
+            "frames": {
+              "type": "integer"
+            },
+            "rows": {
+              "type": "integer"
+            },
+            "cols": {
+              "type": "integer"
+            },
+            "slotDur": {
+              "type": "number"
+            },
+            "breathing": {
+              "type": "boolean"
+            },
+            "profile": {
+              "type": "string",
+              "enum": [
+                "musical-log",
+                "mobile-air",
+                "radio-narrow",
+                "physical-archive"
+              ]
+            },
+            "freqAxis": {
+              "type": "string",
+              "enum": [
+                "log",
+                "linear"
+              ]
+            },
+            "condMode": {
+              "type": "string",
+              "enum": [
+                "raw",
+                "outline",
+                "stroke",
+                "event",
+                "hybrid"
+              ]
+            },
+            "quadrature": {
+              "type": "string",
+              "enum": [
+                "off",
+                "pulse",
+                "iq"
+              ]
+            },
+            "preamble": {
+              "type": "boolean"
+            },
+            "pilots": {
+              "type": "boolean"
+            },
+            "speed": {
+              "type": "number"
+            },
+            "base": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "outputKeys": [
+          "deeplink",
+          "state"
+        ]
+      },
+      {
+        "name": "resolve_deeplink",
+        "title": "Resolve deeplink",
+        "description": "Parse a #stpg= link back into a normalised project state.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "url"
+          ],
+          "additionalProperties": false
+        },
+        "outputKeys": [
+          "state"
+        ]
+      },
+      {
+        "name": "inspect_triad",
+        "title": "Inspect Triad payload",
+        "description": "Parse and validate a Ramanujan Chime (chime-triad/1, stpg-vec/1), BitWave (.bitwave.json), or bare hex register payload; resolves parallel lanes, Attract κ vs latticePull, cavity sin²ψ+cos²ψ=1, dyadic octave-tiling (R_W^(2^k)), pFamily I/Q rotation, Gabor budget, and Chime Preset #15 handoff metadata.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "vector": {
+              "description": "chime-triad/1 JSON, stpg-vec/1 JSON, .bitwave.json, or bare hex registers"
+            },
+            "hex": {
+              "type": "string",
+              "description": "Bare hex register shortcut"
+            },
+            "octaveK": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5,
+              "description": "Optional bitwise octave-tiling step k (2^k cycles)"
+            },
+            "widthBits": {
+              "type": "integer",
+              "minimum": 8,
+              "maximum": 256,
+              "description": "Optional target BitWave register width in bits (multiple of 8)"
+            },
+            "profile": {
+              "type": "string",
+              "enum": [
+                "musical-log",
+                "mobile-air",
+                "radio-narrow",
+                "physical-archive"
+              ]
+            },
+            "chimeBase": {
+              "type": "string",
+              "description": "Optional base URL for The Ramanujan Chime (default http://127.0.0.1:8080/)"
+            }
+          },
+          "additionalProperties": false
+        },
+        "outputKeys": [
+          "format",
+          "domain",
+          "framesCount",
+          "lanes",
+          "collapse",
+          "cavity",
+          "dyadic",
+          "pFamily",
+          "gabor",
+          "chimeDestination"
+        ]
+      }
+    ]
+  },
+  "deeplink": null,
+  "warnings": []
+}

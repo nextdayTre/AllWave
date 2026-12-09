@@ -4,6 +4,22 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node test_node.mjs"
+    "test": "node test_node.mjs && node test_engine.mjs && node test_payload.mjs && node test_agent.mjs && node test_spectrofield.mjs && node test_adaptive_adsr.mjs && node test_mastering.mjs && node test_consensus.mjs",
+    "test:agent": "node test_agent.mjs",
+    "test:live": "node test_spectrofield.mjs && node review/check_live.mjs && node review/check_mic.mjs && node review/check_source.mjs",
+    "check:live": "node review/check_live.mjs",
+    "check:mic": "node review/check_mic.mjs",
+    "check:source": "node review/check_source.mjs",
+    "check:synth": "node review/check_synth.mjs",
+    "phone": "node scripts/phone-loop.mjs",
+    "phone:check": "node scripts/phone-loop.mjs --check",
+    "agent": "node scripts/agent-cli.mjs",
+    "mcp": "node scripts/mcp-server.mjs",
+    "artifacts": "node scripts/gen-agent-artifacts.mjs",
+    "artifacts:check": "node scripts/gen-agent-artifacts.mjs --check",
+    "serve": "node review/serve.mjs 4173",
+    "serve:lan": "node review/serve.mjs 4173 0.0.0.0",
+    "verify": "node scripts/gen-agent-artifacts.mjs --check && node test_agent.mjs && node scripts/agent-cli.mjs selftest && node review/verify_mcp.mjs",
+    "verify:bridge": "node review/verify_bridge.mjs http://127.0.0.1:4173"
   }
 }

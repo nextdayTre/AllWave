@@ -1,0 +1,34 @@
+{
+  "ok": true,
+  "schemaVersion": 1,
+  "tool": "decode_payload",
+  "data": {
+    "valid": true,
+    "reason": null,
+    "fields": {
+      "version": 1,
+      "rows": 512,
+      "cols": 12,
+      "slotDurS": 0.5,
+      "numSlots": 12,
+      "gain": 0.02,
+      "knee": 0.7019607843137254,
+      "brightness": 0.5019607843137255,
+      "density": 0.5019607843137255,
+      "seed": 1,
+      "breathing": true,
+      "linearAxis": false,
+      "outline": false,
+      "quadrature": false,
+      "pilots": false,
+      "trim": [
+        1,
+        0.5019607843137255,
+        1,
+        1
+      ]
+    }
+  },
+  "deeplink": null,
+  "warnings": []
+}

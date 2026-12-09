@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05080d">
+<title>ItWave — Live Mic</title>
+<link rel="stylesheet" href="./suite-shell.css">
+<style>
+  :root{
+    color-scheme: dark;
+    --bg:#05070a; --panel:#0b1016; --line:#1b2530; --line-2:#27333f;
+    --ink:#e6edf6; --muted:#7d8b9c; --green:#39ff9e; --blue:#5aa7ff; --amber:#ffc857;
+    --r:12px; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    background:var(--bg); color:var(--ink); overflow:hidden;
+    font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    display:flex; flex-direction:column;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right)
+            env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+
+  header{
+    display:flex; align-items:center; gap:10px; padding:10px 14px 8px;
+    border-bottom:1px solid var(--line); flex:0 0 auto;
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:0 0 auto}
+  .dot.live{background:var(--green);box-shadow:0 0 10px var(--green)}
+  .dot.play{background:var(--blue);box-shadow:0 0 10px var(--blue)}
+  h1{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  #status{margin-left:auto;font:12px/1 var(--mono);color:var(--muted);
+          max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #more{background:none;border:1px solid var(--line-2);color:var(--muted);
+        width:34px;height:34px;border-radius:9px;font-size:16px;line-height:1}
+  #to-source{
+    text-decoration:none;color:var(--muted);font-size:13px;
+    border:1px solid var(--line-2);padding:8px 11px;border-radius:9px;flex:0 0 auto;
+  }
+
+  #stage{position:relative; flex:1 1 auto; min-height:0; background:#000; overflow:hidden}
+  #plot{position:absolute; inset:0; width:100%; height:100%; display:block;
+        touch-action:none; image-rendering:auto}
+  #frozen{
+    position:absolute; top:10px; left:50%; transform:translateX(-50%);
+    background:rgba(255,200,87,.14); border:1px solid rgba(255,200,87,.5);
+    color:var(--amber); font:11px/1 var(--mono); letter-spacing:.12em;
+    padding:6px 10px; border-radius:99px; display:none; white-space:nowrap;
+  }
+  #frozen.on{display:block}
+  #hint{
+    position:absolute; inset:auto 0 0 0; padding:10px 14px;
+    font:12px/1.45 var(--mono); color:var(--muted); background:linear-gradient(transparent,rgba(0,0,0,.72));
+    pointer-events:none; opacity:0; transition:opacity .4s;
+  }
+  #hint.on{opacity:1}
+
+  #empty{
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:14px; padding:28px; text-align:center;
+  }
+  #empty.gone{display:none}
+  #empty p{color:var(--muted); font-size:13.5px; max-width:30ch; line-height:1.5}
+
+  #bar{
+    flex:0 0 auto; display:flex; gap:10px; align-items:center;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--line); background:var(--panel);
+  }
+  .btn{
+    flex:1; display:flex; align-items:center; justify-content:center; gap:8px;
+    min-height:52px; border-radius:var(--r); border:1px solid var(--line-2);
+    background:#111a23; color:var(--ink); font-size:15px; font-weight:600;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn.primary{background:#0f2a1f; border-color:#1f6b48; color:var(--green)}
+  .btn.primary.on{background:var(--green); border-color:var(--green); color:#04120b}
+  .btn:disabled{opacity:.38}
+  .btn .k{font:10px/1 var(--mono); color:var(--muted); letter-spacing:.1em; white-space:nowrap}
+  .btn.primary.on .k{color:#04120b}
+
+  #sheet{
+    position:absolute; inset:0; z-index:20; display:none;
+    background:rgba(3,6,10,.78); backdrop-filter:blur(10px); overflow:auto;
+  }
+  #sheet.on{display:block}
+  .sheet-card{
+    margin:18px; padding:16px; border:1px solid var(--line-2);
+    border-radius:16px; background:var(--panel);
+  }
+  .row{display:grid; grid-template-columns:7.5em 1fr 3.6em; align-items:center; gap:10px; padding:9px 0}
+  .row label{font-size:13px; color:var(--muted)}
+  .row output{text-align:right; font:12px/1 var(--mono); color:var(--blue)}
+  input[type=range]{width:100%; accent-color:#39ff9e; height:30px}
+  select{background:#0e151d; color:var(--ink); border:1px solid var(--line-2);
+         border-radius:8px; padding:8px; font-size:14px}
+  .sect{font:10px/1 var(--mono); letter-spacing:.16em; text-transform:uppercase;
+        color:var(--muted); margin:14px 0 4px}
+  .sheet-close{margin-top:14px; width:100%; min-height:46px; border-radius:10px;
+               border:1px solid var(--line-2); background:#111a23; color:var(--ink); font-size:15px}
+</style>
+</head>
+<body>
+  <header>
+    <span class="dot" id="dot"></span>
+    <h1>ItWave Live</h1>
+    <div id="suite-nav-mount"></div>
+    <span id="status">idle</span>
+    <button id="more" aria-label="Settings">⋯</button>
+  </header>
+
+  <div id="stage">
+    <canvas id="plot"></canvas>
+    <div id="frozen">FROZEN — tap to resume</div>
+    <div id="hint">tap to freeze · pinch to zoom time · drag frozen view to pan</div>
+    <div id="empty">
+      <button class="btn primary" id="start" style="max-width:320px">Start microphone</button>
+      <p>Live spectrogram from this device's microphone. Nothing is uploaded.</p>
+      <p id="why" style="color:#ff9d9d"></p>
+    </div>
+  </div>
+
+  <div id="bar">
+    <button class="btn primary" id="btn-mic" disabled>● Mic <span class="k">off</span></button>
+    <button class="btn" id="btn-play" disabled>▶ Play <span class="k">—</span></button>
+    <button class="btn" id="btn-freeze">⟲ Live</button>
+  </div>
+
+  <div id="sheet">
+    <div class="sheet-card">
+      <div class="sect">View</div>
+      <div class="row"><label>window</label><input type="range" id="window" min="1" max="30" step="0.5" value="8"><output id="window-o"></output></div>
+      <div class="row"><label>colormap</label><select id="colormap"></select><output></output></div>
+      <div class="row"><label>gate dB</label><input type="range" id="gate" min="-120" max="-30" step="2" value="-90"><output id="gate-o"></output></div>
+      <div class="row"><label>gamma</label><input type="range" id="gamma" min="0.4" max="2.4" step="0.05" value="1"><output id="gamma-o"></output></div>
+      <div class="row"><label>spectrum</label><select id="peaks"><option value="0" selected>off</option><option value="1">left strip</option></select><output></output></div>
+      <div class="sect">Analysis</div>
+      <div class="row"><label>FFT</label><select id="fft"><option>1024</option><option selected>2048</option><option>4096</option></select><output></output></div>
+      <div class="row"><label>band</label><select id="band"><option value="80,3000" selected>room 80 Hz–3 kHz</option><option value="80,1500">voice 80 Hz–1.5 kHz</option><option value="300,8000">mobile-air 300 Hz–8 kHz</option><option value="80,12000">wide 80 Hz–12 kHz</option><option value="0,16000">full 0–16 kHz</option></select><output></output></div>
+      <div class="sect">Diagnostics</div>
+      <div class="row"><label>stats</label><output id="stats" style="grid-column:2 / span 2; text-align:left; white-space:pre-line; line-height:1.5">—</output></div>
+      <button class="sheet-close" id="sheet-close">Done</button>
+    </div>
+  </div>
+
+<script type="module" src="./live.js"></script>
+</body>
+</html>

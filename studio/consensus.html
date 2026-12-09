@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>ItWave — Category Wave Poll</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./suite-shell.css">
+<style>
+  :root {
+    --bg: #05080d;
+    --surface: rgba(10, 16, 24, 0.9);
+    --surface-2: rgba(15, 23, 34, 0.78);
+    --line: rgba(164, 198, 214, 0.11);
+    --text: #e8f1f6;
+    --muted: #8ea3b3;
+    --green: #38d47a;
+    --green-soft: rgba(56, 212, 122, 0.14);
+    --cyan: #48c9f0;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    --sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    --display: "Space Grotesk", system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% -10%, rgba(56, 212, 122, 0.09), transparent 50%), var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .mono { font-family: var(--mono); }
+
+  header {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 16px 18px 8px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 10px var(--green);
+  }
+  .mode-switch {
+    display: inline-flex;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+    margin-left: auto;
+  }
+  .mode-btn {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 140ms, color 140ms;
+  }
+  .mode-btn.on {
+    background: var(--green);
+    color: #03130a;
+  }
+  a.studio-link {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+  }
+  a.studio-link:hover { color: var(--text); border-color: rgba(56, 212, 122, 0.4); }
+
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 10px 18px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .hero-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .hero-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .hero-title {
+    margin: 0;
+    font-family: var(--display);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .hero-sub {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .status-pill {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--green);
+    background: var(--green-soft);
+    border: 1px solid rgba(56, 212, 122, 0.3);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .status-pill.complete {
+    background: rgba(56, 212, 122, 0.24);
+    border-color: var(--green);
+    color: #c8ffe0;
+  }
+  .status-pill.overflow {
+    background: rgba(242, 100, 125, 0.2);
+    border-color: #f2647d;
+    color: #ffd3db;
+  }
+  .room-size-ctl {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .room-size-ctl select {
+    background: #03060a;
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 5px 8px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+  }
+
+  .view-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .view-btn {
+    border: 1px solid var(--line);
+    background: rgba(5, 8, 13, 0.7);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    padding: 6px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .view-btn.on {
+    color: var(--text);
+    border-color: var(--green);
+    background: var(--green-soft);
+  }
+  .play-btn {
+    margin-left: auto;
+    border: 0;
+    background: var(--green);
+    color: #03130a;
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 7px 14px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .play-btn:hover { filter: brightness(1.07); }
+
+  .wave-stage {
+    position: relative;
+    background: #03060a;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  canvas#wave-canvas {
+    display: block;
+    width: 100%;
+    height: 210px;
+  }
+  .region-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--line);
+    background: rgba(8, 13, 20, 0.92);
+  }
+  .region-cell {
+    padding: 8px 6px;
+    text-align: center;
+    font-size: 12px;
+    border-right: 1px solid var(--line);
+  }
+  .region-cell:last-child { border-right: 0; }
+  .region-name { font-weight: 600; display: block; }
+  .region-meta { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .region-cell.mine .region-name { color: var(--green); }
+
+  .vector-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .vector-foot b { color: var(--green); font-weight: 500; }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 680px) {
+    .options-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .opt-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text);
+    transition: border-color 140ms, background 140ms, transform 80ms;
+  }
+  .opt-card:hover { border-color: rgba(56, 212, 122, 0.48); background: var(--surface-2); }
+  .opt-card:active { transform: scale(0.985); }
+  .opt-card.picked {
+    border-color: var(--green);
+    background: rgba(56, 212, 122, 0.11);
+    box-shadow: 0 0 0 1px rgba(56, 212, 122, 0.28) inset;
+  }
+  .opt-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .opt-label { font-family: var(--display); font-weight: 600; font-size: 15px; }
+  .opt-count { font-family: var(--mono); font-size: 12px; color: var(--green); }
+  canvas.mini-wave {
+    display: block;
+    width: 100%;
+    height: 44px;
+    background: #03060a;
+    border-radius: 8px;
+    border: 1px solid rgba(164, 198, 214, 0.08);
+  }
+  .opt-hint {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .opt-card.picked .opt-hint { color: var(--green); font-weight: 600; }
+
+  .footer-bar {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 13px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  button.ghost {
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  button.ghost:hover:not(:disabled) { border-color: rgba(56, 212, 122, 0.45); }
+  button.ghost:disabled { opacity: 0.4; cursor: not-allowed; }
+  .trivia-banner {
+    padding: 10px 13px;
+    border-radius: 10px;
+    border: 1px solid rgba(72, 201, 240, 0.35);
+    background: rgba(72, 201, 240, 0.08);
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .trivia-banner.ok {
+    border-color: rgba(56, 212, 122, 0.5);
+    background: rgba(56, 212, 122, 0.1);
+  }
+  .host-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: rgba(5, 8, 13, 0.68);
+    font-size: 12px;
+  }
+  .host-strip label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .host-strip input[type="text"] {
+    background: #03060a;
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 4px 8px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    width: 195px;
+  }
+  .host-fm-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--cyan);
+  }
+  .host-actions {
+    margin-left: auto;
+    display: inline-flex;
+    gap: 6px;
+  }
+  .tiny-btn {
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .tiny-btn:hover { border-color: rgba(72, 201, 240, 0.5); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>ItWave</span>
+      <span class="mono" style="font-size:12px; color:var(--muted); font-weight:400;">category wave</span>
+    </div>
+    <div id="suite-nav-mount"></div>
+    <div class="mode-switch" role="tablist" aria-label="Poll mode">
+      <button id="mode-snack" type="button" class="mode-btn on" role="tab" aria-selected="true">Favorite Snack</button>
+      <button id="mode-trivia" type="button" class="mode-btn" role="tab" aria-selected="false">Trivia (&Oslash; Null)</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-card" aria-label="Category waveform">
+      <div class="hero-head">
+        <div>
+          <h1 class="hero-title" id="prompt-title">Favorite Snack</h1>
+          <p class="hero-sub" id="prompt-sub"></p>
+        </div>
+        <span class="status-pill" id="room-pill">0 responses</span>
+      </div>
+
+      <div class="host-strip" aria-label="Polling entity FM provenance">
+        <label>
+          <span>Host FM:</span>
+          <input id="inp-host" type="text" value="Ms. Rivera · Room 204" aria-label="Polling entity name">
+        </label>
+        <span class="host-fm-meta" id="host-fm-meta">FM —</span>
+        <div class="host-actions">
+          <button id="btn-next-poll" type="button" class="tiny-btn" title="Mint next time-continuous poll along this entity's FM Trust Vector">+ Next Poll</button>
+          <button id="btn-play-start" type="button" class="tiny-btn" title="Audition the host's FM-signed starting category wave">&#9654; Start Wave</button>
+          <button id="btn-dl-start" type="button" class="tiny-btn" title="Archive the host's permanent starting category wave (.wav)">Save Start .wav</button>
+        </div>
+      </div>
+
+      <div class="view-bar" role="tablist">
+        <button type="button" class="view-btn on" data-view="room">Category Wave</button>
+        <button type="button" class="view-btn" data-view="start">Host Start (FM)</button>
+        <button type="button" class="view-btn" data-view="trust">Trust Vector (&Sigma;)</button>
+        <button type="button" class="view-btn" data-view="mine">My Render</button>
+        <button type="button" class="view-btn" data-view="diff">Room &minus; Mine</button>
+        <button id="tab-null" type="button" class="view-btn hidden" data-view="null">&Oslash; Check Answer</button>
+        <button id="btn-play" type="button" class="play-btn">&#9654; Play Wave</button>
+      </div>
+
+      <div class="wave-stage">
+        <canvas id="wave-canvas" width="820" height="210"></canvas>
+        <div class="region-strip" id="region-strip"></div>
+      </div>
+
+      <div class="trivia-banner hidden" id="trivia-banner"></div>
+
+      <div class="vector-foot">
+        <span id="view-note">Parent sine wave shaped by live votes</span>
+        <span>BitWave 1D: <b id="hex-vector">&mdash;</b></span>
+      </div>
+    </section>
+
+    <section class="options-grid" id="options-grid" aria-label="Vote options"></section>
+
+    <section class="footer-bar" aria-label="Room and personal validation artifacts">
+      <div class="btn-group">
+        <label class="room-size-ctl" title="Total polled users sets the category wave's max amplitude ceiling (N × a_choice)">
+          <span>Polled:</span>
+          <select id="sel-room-size" aria-label="Total polled users">
+            <option value="10">10</option>
+            <option value="20" selected>20</option>
+            <option value="30">30</option>
+            <option value="50">50</option>
+          </select>
+        </label>
+        <button id="btn-add-peers" type="button" class="ghost">+5 Votes</button>
+        <button id="btn-fill-room" type="button" class="ghost">Fill Remaining</button>
+        <button id="btn-reset" type="button" class="ghost">Reset</button>
+      </div>
+      <div class="btn-group">
+        <button id="btn-play-mine" type="button" class="ghost" disabled>&#9654; Play My Render</button>
+        <button id="btn-dl-mine" type="button" class="ghost" disabled>Save My .wav</button>
+        <button id="btn-dl-room" type="button" class="ghost">Save Room .wav</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./consensus.js"></script>
+</body>
+</html>
