@@ -19,6 +19,83 @@ export const ALLWAVE_SURFACES = [
 ];
 export const ITWAVE_SURFACES = ALLWAVE_SURFACES;
 
+export const SPECIAL_THANKS = [
+  {
+    name: "Image-Line (FL Studio · Harmor)",
+    url: "https://www.image-line.com/",
+    tag: "Additive Image Synthesis",
+    note: "Pioneering real-time image-to-additive resynthesis and playable spectral performance.",
+  },
+  {
+    name: "U&I Software — MetaSynth",
+    url: "https://uisoftware.com/metasynth/",
+    tag: "Visual Sound Design",
+    note: "The foundational visual sound-design studio that proved images can be painted and sculpted directly as music.",
+  },
+  {
+    name: "Xfer Records — Serum 2",
+    url: "https://xferrecords.com/products/serum-2",
+    tag: "Wavetable Frame Architecture",
+    note: "The modern gold standard for wavetable frame editing, harmonic sculpting, and crystalline visual feedback.",
+  },
+];
+
+let thanksModalEl = null;
+
+function ensureThanksModal() {
+  if (thanksModalEl) return thanksModalEl;
+  const backdrop = document.createElement("div");
+  backdrop.className = "ic-thanks-backdrop hidden";
+  backdrop.id = "ic-thanks-backdrop";
+  backdrop.setAttribute("role", "dialog");
+  backdrop.setAttribute("aria-modal", "true");
+  backdrop.setAttribute("aria-label", "Special Thanks and Direct Inspirations");
+  backdrop.innerHTML = `
+    <div class="ic-thanks-card">
+      <header class="ic-thanks-head">
+        <div>
+          <div class="ic-thanks-kicker">ALLWAVE &middot; SPECIAL THANKS</div>
+          <h2 class="ic-thanks-title">Inspirations &amp; Predecessors</h2>
+        </div>
+        <button type="button" class="ic-thanks-close" aria-label="Close Special Thanks">&times;</button>
+      </header>
+      <p class="ic-thanks-msg">
+        These instruments were direct inspirations and predecessors of AllWave. Although my tools are free and open-source,
+        I want to sincerely thank these developers for blazing the trail—and encourage every AllWave user to explore and
+        support their work.
+      </p>
+      <div class="ic-thanks-list">
+        ${SPECIAL_THANKS.map((item) => `
+          <a class="ic-thanks-item" href="${item.url}" target="_blank" rel="noopener noreferrer">
+            <div class="ic-thanks-row">
+              <span class="ic-thanks-name">${item.name}</span>
+              <span class="ic-thanks-tag">${item.tag} &nearr;</span>
+            </div>
+            <p class="ic-thanks-note">${item.note}</p>
+          </a>
+        `).join("")}
+      </div>
+      <footer class="ic-thanks-foot">
+        AllWave is an independent open-source project and is not affiliated with or endorsed by Image-Line, U&amp;I Software, or Xfer Records.
+      </footer>
+    </div>
+  `;
+  const close = () => backdrop.classList.add("hidden");
+  backdrop.querySelector(".ic-thanks-close").addEventListener("click", close);
+  backdrop.addEventListener("pointerdown", (e) => { if (e.target === backdrop) close(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !backdrop.classList.contains("hidden")) close();
+  });
+  document.body.appendChild(backdrop);
+  thanksModalEl = backdrop;
+  return backdrop;
+}
+
+export function openThanksModal() {
+  const modal = ensureThanksModal();
+  modal.classList.remove("hidden");
+}
+
 export function loadTriadUrls() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
@@ -126,6 +203,12 @@ export function mountSuiteNav(container, opts = {}) {
         <a data-url-go="bitwave" href="${urls.bitwave}" target="_blank" rel="noopener">Open &nearr;</a>
       </div>
     </div>
+    <div class="ic-pop-sec">
+      <button type="button" class="ic-pop-thanks-btn" data-open-thanks>
+        <span>Special Thanks &amp; Inspirations</span>
+        <span>Image-Line &middot; MetaSynth &middot; Serum 2 &nearr;</span>
+      </button>
+    </div>
   `;
   document.body.appendChild(pop);
 
@@ -194,6 +277,15 @@ export function mountSuiteNav(container, opts = {}) {
     } catch (_) {}
   }
 
+  const popThanks = pop.querySelector("[data-open-thanks]");
+  if (popThanks) {
+    popThanks.addEventListener("click", () => {
+      pop.classList.add("hidden");
+      menuBtn.setAttribute("aria-expanded", "false");
+      openThanksModal();
+    });
+  }
+
   container.appendChild(wrap);
-  return { wrap, pop, pulseDot };
+  return { wrap, pop, pulseDot, openThanksModal };
 }

@@ -132,6 +132,7 @@ export function createKeyboardBench(hostEl, callbacks = {}) {
     wfMaxHz: 12000,
     collapsed: false,
     textBarOpen: false,
+    sourceMode: "spec", // "spec" (Image/Timeline Spectrogram) | "wt" (4-Osc Wavetable Bank)
   };
 
   // Dedicated offscreen scrolling STFT waterfall (right -> left so text reads forward!)
@@ -444,6 +445,10 @@ export function createKeyboardBench(hostEl, callbacks = {}) {
     <div class="kb-bar">
       <div class="kb-bar-left">
         <span class="kb-title mono">KEYS</span>
+        <div class="kb-src-seg" role="group" aria-label="Keyboard synth source">
+          <button type="button" class="kb-src-btn on" data-kbsrc="spec" title="Play Image / Spectrogram Timeline live">Spec</button>
+          <button type="button" class="kb-src-btn" data-kbsrc="wt" title="Play the 4-Oscillator Wavetable Frame Bank live">WT Bank</button>
+        </div>
         <span class="kb-readout mono" id="kb-readout">C4 &middot; 0st &middot; 1.00&times;</span>
         <div class="kb-oct-grp" role="group" aria-label="Keyboard octave">
           <button type="button" class="kb-mini-btn" id="kb-oct-dn" title="Shift keyboard down 1 octave">Oct &minus;</button>
@@ -519,6 +524,7 @@ export function createKeyboardBench(hostEl, callbacks = {}) {
         glideMs: kb.glideMs,
         legato: legato || (kb.hold && wasActive),
         slotLock: kb.slotLock,
+        sourceMode: kb.sourceMode,
       });
     }
   }
@@ -712,6 +718,20 @@ export function createKeyboardBench(hostEl, callbacks = {}) {
   };
   hostEl.querySelector("#kb-clear-wf").onclick = clearWaterfall;
 
+  function setSourceMode(mode) {
+    const m = mode === "wt" ? "wt" : "spec";
+    if (kb.sourceMode === m) return;
+    releaseAll();
+    kb.sourceMode = m;
+    for (const b of hostEl.querySelectorAll(".kb-src-btn")) {
+      b.classList.toggle("on", b.dataset.kbsrc === m);
+    }
+    if (callbacks.onSourceModeChange) callbacks.onSourceModeChange(m);
+  }
+  for (const b of hostEl.querySelectorAll(".kb-src-btn")) {
+    b.onclick = () => setSourceMode(b.dataset.kbsrc);
+  }
+
   hostEl.querySelector("#kb-paste-btn").onclick = async () => {
     if (callbacks.onPasteClick) await callbacks.onPasteClick();
   };
@@ -772,6 +792,7 @@ export function createKeyboardBench(hostEl, callbacks = {}) {
     releaseNote,
     releaseAll,
     toggleTextBar,
+    setSourceMode,
     setCollapsed(c) {
       kb.collapsed = !!c;
       hostEl.classList.toggle("collapsed", kb.collapsed);

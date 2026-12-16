@@ -20,8 +20,11 @@ import { parseDeeplink, buildDeeplink, normalizeState } from "../src/agent/deepl
 import { callTool as callRegistryTool, getManifest, toolNames } from "../src/agent/tools.mjs";
 import { buildTuningForkFrames, parseTriadInput, triadFrameToPlanes, CANONICAL_SIN_HEX, quadraturePartnerHex } from "../src/agent/triad.mjs";
 import { createBridge } from "./bridge.js";
-import { mountSuiteNav } from "./suite-nav.js";
-import { createOscRack, spectrumToWaveSlice } from "./osc-rack.js";
+import { mountSuiteNav, openThanksModal } from "./suite-nav.js";
+import { createOscRack, spectrumToWaveSlice, DEFAULT_OSC_SPECS } from "./osc-rack.js";
+import { createOscEditor } from "./osc-editor.js";
+import { createDefaultBank, resampleFrame, framesToTimelineRGBA, FRAME_SIZE } from "../src/engine/wavetable.js";
+import { WavetableBankSynth } from "../src/engine/wavetable-synth.js";
 import { createKeyboardBench, renderTextCardRGBA } from "./keyboard-bench.js";
 import { initPwa } from "./pwa.js";
 import {
@@ -127,7 +130,11 @@ const pointer = { inside: false, x: 0, y: 0, dragging: false, moved: false, star
 
 // Local DAW / Two-View UI state (strictly visual — never mutates agent publicState).
 let oscRack = null;
+let oscEditor = null;
+let wtBank = createDefaultBank();
+let wtSynth = new WavetableBankSynth();
 let kbBench = null;
+let triadBroadcastCh = null;
 let benchExpanded = false;
 const flip = {
   mode: "stft",       // "stft" | "phosphor" | "event" | "orig"
@@ -631,11 +638,19 @@ async function rebuild() {
   const est = state.model.predict();
   state.gain = Math.min(1, 0.89 / Math.max(CREST_MAX * est.rms, 1e-9));
 
+  const wasFlipPlaying = state.playing && state.stageView === "flipbook";
+  const wantLoop = state.stageView === "flipbook" && flip.loop;
   await state.engine.prepare(tl, {
-    gain: state.gain, kneeThreshold: KNEE, speed: state.speed, autoStretch: state.autoStretch,
+    gain: state.gain, kneeThreshold: KNEE, speed: state.speed, autoStretch: state.autoStretch, loop: wantLoop,
   });
   state.engine.setGain(state.gain);
-  state.playing = false;
+  if (wasFlipPlaying) {
+    state.engine.setLoop(wantLoop);
+    state.engine.play();
+    state.playing = true;
+  } else {
+    state.playing = false;
+  }
 
   rebuiltOnce = true;
   sizeOffscreen();
@@ -832,7 +847,10 @@ function renderFlipbookStage() {
   let drawCanvas = null;
   let caption = "";
   let frameAspect = 16 / 9;
-  const idx = Math.max(0, Math.min(state.slots.length - 1, slotIdx));
+  const idx = state.playing && flip.loop && !isPreamble
+    ? ((slotIdx % state.slots.length) + state.slots.length) % state.slots.length
+    : Math.max(0, Math.min(state.slots.length - 1, slotIdx));
+  if (state.playing && !isPreamble) state.selected = idx;
   const fps = (1 / Math.max(1e-4, effDur)).toFixed(1);
 
   if (isPreamble) {
@@ -1767,10 +1785,11 @@ function renderHeroStage(nowTs = 0) {
       : Math.max(0, Math.min(state.slots.length - 1, rawSlot >= 0 ? rawSlot : state.selected));
     const slotFrac = ((pos % effSlotDur) + effSlotDur) % effSlotDur / effSlotDur;
     const liveAnalyser = (state.engine && (state.engine.specAnalyser || state.engine.analyser)) || null;
+    const livePlaying = state.playing || !!(wtSynth && wtSynth.isSounding);
     kbBench.drawLiveStage(hctx, hero.width, hero.height, dpr, {
       slot: state.slots[activeIdx] || state.slots[0] || null,
       slotFrac: state.playing ? slotFrac : 0,
-      playing: state.playing,
+      playing: livePlaying,
       analyser: liveAnalyser,
       sr: state.engine ? state.engine.sampleRate : SR,
       colormap: bench.colormap,
@@ -1945,7 +1964,7 @@ function renderFilmstrip() {
     card.onclick = () => {
       state.selected = i;
       if (state.engine && state.timeline) {
-        state.engine.seek(i * state.slotDur);
+        state.engine.seek((i + (state.preamble ? 1 : 0)) * (state.slotDur / state.speed));
         if (kbBench && kbBench.state.slotLock) {
           state.engine.setLiveSlot(i + (state.preamble ? 1 : 0));
         }
@@ -2172,11 +2191,17 @@ function updateTransport() {
   }
   if (oscRack && dur > 0) {
     oscRack.setTimelinePos(pos / dur);
+    for (let i = 0; i < wtBank.length; i++) {
+      if (oscRack.oscs[i] && oscRack.oscs[i].sync) {
+        wtBank[i].wtPos = oscRack.oscs[i].wtPos;
+      }
+    }
+    if (wtSynth && wtSynth.isSounding) wtSynth.refreshAll();
   }
   renderOverviewMinimap();
 }
 
-// ---------------------------------------------------------------- 4-Oscillator 3D Stacks + Overview + Track Waves
+// ---------------------------------------------------------------- 4-Oscillator 3D Stacks + Wavetable Bank
 function averageSlotSpectrum(plane, rows, cols) {
   const spec = new Float32Array(rows);
   if (!plane || !rows || !cols) return spec;
@@ -2250,10 +2275,63 @@ function refreshOscRackStacks() {
     stack4.push(w4);
   }
 
-  oscRack.setStack(0, stack1, `${count}f`);
-  oscRack.setStack(1, stack2, "Δ+");
-  oscRack.setStack(2, stack3, `${tracks.bits}b`);
-  oscRack.setStack(3, stack4, "Ø");
+  const stacks = [stack1, stack2, stack3, stack4];
+  const tags = [`${count}f`, "Δ+", `${tracks.bits}b`, "Ø"];
+  for (let idx = 0; idx < 4; idx++) {
+    if (wtBank[idx] && wtBank[idx].custom) {
+      oscRack.setStack(idx, wtBank[idx].frames, `${wtBank[idx].frames.length}f·WT`);
+    } else {
+      if (wtBank[idx]) {
+        wtBank[idx].frames = stacks[idx].map((s) => resampleFrame(s, FRAME_SIZE));
+        wtBank[idx].activeFrame = Math.min(wtBank[idx].activeFrame, wtBank[idx].frames.length - 1);
+      }
+      oscRack.setStack(idx, stacks[idx], tags[idx]);
+    }
+  }
+  if (wtSynth) wtSynth.setBank(wtBank);
+  if (oscEditor && oscEditor.isOpen()) oscEditor.refresh();
+}
+
+function captureTimelineFramesForOsc(oscIdx) {
+  if (!state.planes.length) return null;
+  const nSlots = state.planes.length;
+  const rows = state.rows;
+  const cols = state.cols;
+  const startIdx = state.preamble && nSlots > 1 ? 1 : 0;
+  const count = Math.max(1, nSlots - startIdx);
+  const stackCount = Math.min(24, count);
+  const quad = oscIdx === 1 ? "sin" : "cos";
+  const polarity = oscIdx === 3 ? -1 : 1;
+  const frames = [];
+  for (let k = 0; k < stackCount; k++) {
+    const s = startIdx + Math.min(count - 1, Math.floor((k / Math.max(1, stackCount - 1)) * (count - 1)));
+    const spec = averageSlotSpectrum(state.planes[s], rows, cols);
+    const wave48 = spectrumToWaveSlice(spec, 64, { quad, polarity });
+    frames.push(resampleFrame(wave48, FRAME_SIZE));
+  }
+  return frames;
+}
+
+function sendOscFramesToTimeline(oscIdx, osc, { domain = "spectrum" } = {}) {
+  const spec = DEFAULT_OSC_SPECS[oscIdx % DEFAULT_OSC_SPECS.length];
+  const baked = framesToTimelineRGBA(osc.frames, {
+    w: 240,
+    h: 160,
+    domain,
+    accentRgb: spec.rgb,
+  });
+  state.slots = baked.map((fr, i) => ({
+    name: `${osc.id.replace(/\s+/g, "").toLowerCase()}_f${String(i + 1).padStart(2, "0")}.png`,
+    rgba: fr.rgba,
+    w: fr.w,
+    h: fr.h,
+    vector: { hex: fr.hex, domain },
+  }));
+  state.selected = 0;
+  state.sourceKind = "files";
+  $("proj").textContent = `${osc.id} (${baked.length}f ${domain})`;
+  $("export-note").textContent = `baked ${osc.id} (${baked.length}f ${domain}) onto timeline`;
+  scheduleRebuild(0);
 }
 
 function renderOverviewMinimap() {
@@ -3475,6 +3553,9 @@ function bind() {
   }
 
   // agent panel
+  if ($("btn-thanks")) {
+    $("btn-thanks").onclick = () => openThanksModal();
+  }
   $("btn-agent").onclick = toggleAgentPanel;
   $("agent-close").onclick = closeAgentPanel;
   $("agent-panel").addEventListener("click", (e) => { if (e.target === $("agent-panel")) closeAgentPanel(); });
@@ -3724,6 +3805,7 @@ function setupTriadChannel() {
   if (typeof BroadcastChannel === "undefined") return;
   try {
     const ch = new BroadcastChannel("bitwave-feed");
+    triadBroadcastCh = ch;
     ch.onmessage = (ev) => {
       const msg = ev && ev.data;
       if (!msg || typeof msg !== "object") return;
@@ -3848,18 +3930,95 @@ async function boot() {
   mountSuiteNav($("suite-nav-mount"), { activeSurface: "studio", showSurfaceTabs: true, collapseMd: true });
   initPwa();
 
-  // Mount Serum 2 x BitWave 4-Oscillator 3D Isometric Wavetable Rack
+  // Mount Serum 2 x BitWave 4-Oscillator 3D Isometric Wavetable Rack + Frame Editor
   const rackHost = $("studio-osc-rack");
+  const syncRackFromBank = (idx) => {
+    const o = wtBank[idx];
+    if (!o || !oscRack) return;
+    oscRack.setStack(idx, o.frames, `${o.frames.length}f·WT`);
+    oscRack.setOscState(idx, {
+      wtPos: o.wtPos,
+      level: o.level,
+      phaseDeg: o.phaseDeg,
+      muted: o.muted,
+      solo: o.solo,
+      sync: o.sync,
+    });
+  };
+
+  oscEditor = createOscEditor({
+    bank: wtBank,
+    getCavityRatio: () => tracks.cavityR,
+    onBankChange(idx, o) {
+      o.custom = true;
+      syncRackFromBank(idx);
+      if (wtSynth) {
+        wtSynth.setBank(wtBank);
+        wtSynth.refreshOsc(idx);
+      }
+    },
+    onAuditionToggle(on) {
+      if (!state.engine || !state.engine.ctx) return;
+      wtSynth.attach(state.engine.ctx, [state.engine.analyser, state.engine.specAnalyser]);
+      wtSynth.setBank(wtBank);
+      if (on) {
+        if (state.playing) state.engine.pause();
+        if (state.stageView === "spectrogram") setStageViewMode("live");
+        wtSynth.noteOn(48, { glideMs: 25, legato: false }); // C3 fundamental for rich harmonic audition
+      } else {
+        wtSynth.noteOff({ releaseMs: 40 });
+      }
+    },
+    onCaptureTimeline(idx) {
+      return captureTimelineFramesForOsc(idx);
+    },
+    onSendTimeline(idx, o, opts) {
+      sendOscFramesToTimeline(idx, o, opts);
+    },
+    onBroadcastChime(pkt) {
+      if (triadBroadcastCh) {
+        try { triadBroadcastCh.postMessage(pkt); } catch (_) {}
+      }
+      const badge = $("triad-feed");
+      if (badge) {
+        badge.textContent = `triad tx: ${pkt.sinHex.slice(0, 8)}… (${pkt.lanes.length} osc)`;
+        badge.classList.remove("hidden");
+      }
+    },
+  });
+
   if (rackHost) {
     oscRack = createOscRack(rackHost, {
-      onScrub(frac) {
+      onEdit(idx) {
+        if (oscEditor) oscEditor.open(idx);
+      },
+      onScrub(frac, idx) {
+        if (wtBank[idx]) {
+          wtBank[idx].wtPos = frac;
+          if (wtSynth && wtSynth.isSounding) wtSynth.refreshOsc(idx);
+        }
         if (state.engine && state.timeline) {
           state.engine.seek(frac * state.engine.duration);
           updateTransport();
         }
       },
       onChange(idx, st, kind) {
-        // Connect OSC 3 (BitWave/Quantized) and OSC 4 (Derived Bus Z) mute/solo intuitively to Track B / Bus Z
+        if (wtBank[idx]) {
+          wtBank[idx].muted = st.muted;
+          wtBank[idx].solo = st.solo;
+          wtBank[idx].sync = st.sync;
+          wtBank[idx].wtPos = st.wtPos;
+          wtBank[idx].level = st.level;
+          wtBank[idx].phaseDeg = st.phaseDeg;
+          if (wtBank[idx].frames.length > 1) {
+            wtBank[idx].activeFrame = Math.round(st.wtPos * (wtBank[idx].frames.length - 1));
+          }
+          if (wtSynth) {
+            wtSynth.setBank(wtBank);
+            wtSynth.refreshOsc(idx);
+          }
+        }
+        // Connect OSC 1 / 3 / 4 mute/solo intuitively to Track A / B / Z
         if (idx === 0 && (kind === "mute" || kind === "solo")) {
           if (kind === "mute") tracks.a.mute = st.muted;
           if (kind === "solo") tracks.a.solo = st.solo;
@@ -3884,11 +4043,23 @@ async function boot() {
   const kbHost = $("studio-kb-dock");
   if (kbHost) {
     kbBench = createKeyboardBench(kbHost, {
-      onNoteOn({ midi, rootMidi, glideMs, legato, slotLock }) {
-        if (!state.engine || !state.timeline) return;
-        if (state.stageView !== "live") setStageViewMode("live");
+      onNoteOn({ midi, rootMidi, glideMs, legato, slotLock, sourceMode }) {
+        if (!state.engine) return;
+        // Preserve Video / Flip locked animated frame when playing keys; only auto-open Live Play from static Model
+        if (state.stageView === "spectrogram") setStageViewMode("live");
+        if (sourceMode === "wt") {
+          if (state.playing) state.engine.pause();
+          wtSynth.attach(state.engine.ctx, [state.engine.analyser, state.engine.specAnalyser]);
+          wtSynth.setBank(wtBank);
+          wtSynth.noteOn(midi, { glideMs, legato });
+          return;
+        }
+        if (wtSynth.isSounding) wtSynth.noteOff({ releaseMs: 25 });
+        if (!state.timeline) return;
         const preSlots = state.preamble ? 1 : 0;
-        const slotIndex = slotLock
+        // In Video / Flip mode, sweep across all animated frames rather than freezing on a single clip
+        const lockSingle = slotLock && state.stageView !== "flipbook";
+        const slotIndex = lockSingle
           ? Math.max(0, Math.min(state.planes.length - 1, state.selected + preSlots))
           : -1;
         state.engine.noteOn(midi, {
@@ -3902,8 +4073,20 @@ async function boot() {
         updateTransport();
       },
       onNoteOff() {
+        if (wtSynth && wtSynth.isSounding) {
+          wtSynth.noteOff({ releaseMs: 45 });
+          if (oscEditor) oscEditor.setAuditioning(false);
+        }
         if (!state.engine) return;
         state.engine.noteOff({ releaseMs: 35 });
+      },
+      onSourceModeChange(mode) {
+        if (mode === "spec" && wtSynth && wtSynth.isSounding) {
+          wtSynth.noteOff({ releaseMs: 30 });
+        }
+        if (mode === "wt" && state.playing && state.engine) {
+          state.engine.pause();
+        }
       },
       onSlotLockChange(locked) {
         if (!state.engine) return;
@@ -3981,6 +4164,10 @@ async function boot() {
     renderStftNow,
     resetViewZoom,
     kbBench,
+    oscRack,
+    oscEditor,
+    wtBank,
+    wtSynth,
     loadDefaultTextCard,
   };
 }

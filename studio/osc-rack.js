@@ -207,6 +207,7 @@ export function createOscRack(container, opts = {}) {
   }));
   const onChange = typeof opts.onChange === "function" ? opts.onChange : () => {};
   const onScrub = typeof opts.onScrub === "function" ? opts.onScrub : () => {};
+  const onEdit = typeof opts.onEdit === "function" ? opts.onEdit : null;
 
   const rackEl = document.createElement("section");
   rackEl.className = "osc-rack";
@@ -286,10 +287,11 @@ export function createOscRack(container, opts = {}) {
         <span class="osc-id">${osc.spec.id}</span>
         <span class="osc-sub">${osc.spec.sub}</span>
         <div class="osc-head-acts">
+          ${onEdit ? `<button type="button" class="osc-edit" title="Open Wavetable Frame Editor for ${osc.spec.id}" aria-label="Edit ${osc.spec.id} wavetable frames"><svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M9.6 2.2L11.8 4.4L4.7 11.5H2.5V9.3L9.6 2.2Z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg></button>` : ""}
           <button type="button" class="osc-solo" aria-pressed="false" title="Solo ${osc.spec.id}">S</button>
         </div>
       </div>
-      <div class="osc-scope-wrap" title="Drag horizontally to scrub WT POS">
+      <div class="osc-scope-wrap" title="${onEdit ? "Drag horizontally to scrub WT POS · Double-click to open Frame Editor" : "Drag horizontally to scrub WT POS"}">
         <canvas class="osc-canvas"></canvas>
         <span class="osc-frame-tag"></span>
         <svg class="osc-adsr-badge" viewBox="0 0 42 18" aria-hidden="true">
@@ -330,6 +332,7 @@ export function createOscRack(container, opts = {}) {
     osc.els = {
       card,
       pwr: card.querySelector(".osc-pwr"),
+      edit: card.querySelector(".osc-edit"),
       solo: card.querySelector(".osc-solo"),
       scopeWrap: card.querySelector(".osc-scope-wrap"),
       frameTag: card.querySelector(".osc-frame-tag"),
@@ -357,6 +360,14 @@ export function createOscRack(container, opts = {}) {
       renderAll();
       onChange(osc.idx, snapshotOsc(osc), "solo");
     });
+
+    if (onEdit && osc.els.edit) {
+      osc.els.edit.addEventListener("click", () => onEdit(osc.idx, snapshotOsc(osc)));
+      osc.els.scopeWrap.addEventListener("dblclick", (e) => {
+        e.preventDefault();
+        onEdit(osc.idx, snapshotOsc(osc));
+      });
+    }
 
     // SYNC toggle
     osc.els.sync.addEventListener("click", () => {
@@ -590,13 +601,14 @@ export function createOscRack(container, opts = {}) {
   function drawSliceCurve(g, arr, z, project, phaseOff, style) {
     const n = arr.length;
     if (n < 2) return;
+    const step = n > 64 ? Math.max(1, Math.floor(n / 64)) : 1;
     const [b0x, b0y] = project(0, z, 0);
     const [b1x, b1y] = project(1, z, 0);
 
     // Subtle filled curtain down to slice baseline
     g.beginPath();
     g.moveTo(b0x, b0y);
-    for (let i = 0; i < n; i++) {
+    for (let i = 0; i < n; i += step) {
       const u = i / (n - 1);
       const shiftedIdx = (((i + Math.round(phaseOff * n)) % n) + n) % n;
       const [px, py] = project(u, z, arr[shiftedIdx]);
@@ -610,7 +622,7 @@ export function createOscRack(container, opts = {}) {
     // Glowing trace
     g.save();
     g.beginPath();
-    for (let i = 0; i < n; i++) {
+    for (let i = 0; i < n; i += step) {
       const u = i / (n - 1);
       const shiftedIdx = (((i + Math.round(phaseOff * n)) % n) + n) % n;
       const [px, py] = project(u, z, arr[shiftedIdx]);

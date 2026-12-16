@@ -143,6 +143,8 @@ export class WorkletEngine extends AudioEngine {
         this._setState("paused");
         this.emit("ended", this.duration);
       } else if (m.type === "looped") {
+        this._posSamples = 0;
+        this._lastTick = { pos: 0, at: this.ctx.currentTime };
         this.emit("looped");
       } else if (m.type === "speed") {
         this.speed = m.speed;
