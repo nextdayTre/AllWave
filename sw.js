@@ -8,69 +8,74 @@
 //   3. Network-first with 1.2 s timeout fallback: fresh code when plugged into PC,
 //      instant offline launch when unplugged or if adb reverse stalls.
 
-const CACHE_NAME = "allwave-offline-v5";
+const CACHE_NAME = "allwave-offline-v6";
+const BASE = new URL("./", self.location.href).pathname;
+const asset = (p) => BASE + p.replace(/^\/+/, "");
 
 const CRITICAL_URLS = [
-  "/studio/spectro.html",
-  "/studio/spectro.js",
-  "/studio/pwa.js",
-  "/studio/suite-shell.css",
-  "/studio/manifest.webmanifest",
-  "/src/engine/spectrofield.js",
-  "/src/engine/colormaps.js",
-  "/src/engine/stft.js",
-  "/src/engine/windows.js",
-  "/src/engine/worklet-engine.js",
-  "/src/engine/worklet-processor.js",
-  "/src/engine/additive-core.js",
-  "/src/engine/engine.js",
-  "/src/engine/level.js",
-  "/src/engine/timeline.js",
-  "/src/engine/profiles.js",
-  "/src/agent/build.mjs",
-  "/js/dsp.js",
-  "/js/glyph_grid.js",
-];
+  "studio/index.html",
+  "studio/studio.css",
+  "studio/studio.js",
+  "studio/pwa.js",
+  "studio/suite-shell.css",
+  "studio/suite-nav.js",
+  "studio/manifest.webmanifest",
+  "src/engine/spectrofield.js",
+  "src/engine/colormaps.js",
+  "src/engine/stft.js",
+  "src/engine/windows.js",
+  "src/engine/worklet-engine.js",
+  "src/engine/worklet-processor.js",
+  "src/engine/additive-core.js",
+  "src/engine/engine.js",
+  "src/engine/level.js",
+  "src/engine/timeline.js",
+  "src/engine/profiles.js",
+  "src/agent/build.mjs",
+  "js/dsp.js",
+  "js/glyph_grid.js",
+].map(asset);
 
 const EXTRA_URLS = [
-  "/studio/icons/icon.svg",
-  "/studio/icons/icon-192.png",
-  "/studio/icons/icon-512.png",
-  "/studio/live.html",
-  "/studio/live.js",
-  "/studio/source.html",
-  "/studio/source.js",
-  "/studio/index.html",
-  "/studio/studio.css",
-  "/studio/studio.js",
-  "/studio/suite-nav.js",
-  "/studio/osc-rack.js",
-  "/studio/keyboard-bench.js",
-  "/studio/bridge.js",
-  "/studio/cover.js",
-  "/studio/payload.js",
-  "/studio/synth.html",
-  "/studio/synth.js",
-  "/studio/consensus.html",
-  "/studio/consensus.js",
-  "/src/engine/offline.js",
-  "/src/engine/preamble.js",
-  "/src/engine/peaks.js",
-  "/src/engine/tracks.js",
-  "/src/engine/mastering.js",
-  "/src/engine/consensus.js",
-  "/src/engine/adaptive-adsr.js",
-  "/src/engine/live-slice-processor.js",
-  "/src/engine/live-slice-engine.js",
-  "/src/engine/live-video.js",
-  "/src/agent/deeplink.mjs",
-  "/src/agent/mp3.mjs",
-  "/src/agent/png.mjs",
-  "/src/agent/tools.mjs",
-  "/src/agent/triad.mjs",
-  "/js/mp3_cartridge.js",
-  "/js/vendor/lame.min.js",
-];
+  "studio/icons/icon.svg",
+  "studio/icons/icon-192.png",
+  "studio/icons/icon-512.png",
+  "studio/spectro.html",
+  "studio/spectro.js",
+  "studio/live.html",
+  "studio/live.js",
+  "studio/source.html",
+  "studio/source.js",
+  "studio/osc-rack.js",
+  "studio/osc-editor.js",
+  "studio/keyboard-bench.js",
+  "studio/bridge.js",
+  "studio/cover.js",
+  "studio/payload.js",
+  "studio/synth.html",
+  "studio/synth.js",
+  "studio/consensus.html",
+  "studio/consensus.js",
+  "src/engine/offline.js",
+  "src/engine/preamble.js",
+  "src/engine/peaks.js",
+  "src/engine/tracks.js",
+  "src/engine/mastering.js",
+  "src/engine/consensus.js",
+  "src/engine/wavetable.js",
+  "src/engine/wavetable-synth.js",
+  "src/engine/adaptive-adsr.js",
+  "src/engine/live-slice-processor.js",
+  "src/engine/live-slice-engine.js",
+  "src/engine/live-video.js",
+  "src/agent/deeplink.mjs",
+  "src/agent/mp3.mjs",
+  "src/agent/png.mjs",
+  "src/agent/tools.mjs",
+  "src/agent/triad.mjs",
+  "js/mp3_cartridge.js",
+  "js/vendor/lame.min.js",
+].map(asset);
 
 async function precacheAll(cache) {
   // 1. Critical files MUST all succeed — otherwise throw so a broken/offline install
@@ -137,12 +142,12 @@ async function matchFromCaches(req, pathname) {
   if (hit) return hit;
   hit = await caches.match(req, opts);
   if (hit) return hit;
-  if (pathname === "/studio" || pathname === "/studio/") {
-    hit = await caches.match("/studio/index.html", opts);
+  if (pathname === asset("studio") || pathname === asset("studio/") || pathname === BASE) {
+    hit = await caches.match(asset("studio/index.html"), opts);
     if (hit) return hit;
   }
   if (req.mode === "navigate") {
-    hit = await caches.match("/studio/spectro.html", opts);
+    hit = await caches.match(asset("studio/index.html"), opts);
     if (hit) return hit;
   }
   return null;

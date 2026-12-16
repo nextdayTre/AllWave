@@ -106,7 +106,9 @@ export function initPwa({ statusEl = null, installBtns = [], installBtn = null, 
   }
 
   if ("serviceWorker" in navigator && window.isSecureContext) {
-    navigator.serviceWorker.register("/sw.js", { scope: "/" }).then(async (reg) => {
+    const swUrl = new URL("../sw.js", import.meta.url).href;
+    const swScope = new URL("../", import.meta.url).pathname;
+    navigator.serviceWorker.register(swUrl, { scope: swScope }).then(async (reg) => {
       if (reg.active) {
         swReady = true;
         await refreshCacheCount();
