@@ -5,7 +5,7 @@
 
 import assert from "node:assert/strict";
 import {
-  SpectrogramField, binsToColumn, DB_FLOOR, FIELD_DEFAULTS,
+  SpectrogramField, ParticleField, extractSpectralPeaks, blendMultiResBinsToColumn, binsToColumn, DB_FLOOR, FIELD_DEFAULTS,
 } from "./src/engine/spectrofield.js";
 
 let pass = 0, fail = 0;
@@ -86,7 +86,7 @@ check("display knobs never touch the dB data", () => {
   const p = f.project({ t0: 0, t1: 1.9, outW: 64, outH: ROWS });
   const copy = Float32Array.from(p.db);
   f.toRgba(p, { colormap: "harmor_thermal", gamma: 1.8, gate: 0.4 });
-  f.toRgba(p, { colormap: "itwave_emerald", gamma: 0.6, gate: 0 });
+  f.toRgba(p, { colormap: "allwave_emerald", gamma: 0.6, gate: 0 });
   assert.deepEqual(p.db, copy);
 });
 
@@ -146,6 +146,50 @@ check("projection cost is bounded (no O(width*count) blowup)", () => {
   const ms = (performance.now() - t0) / 20;
   assert.ok(ms < 25, `projection took ${ms.toFixed(1)} ms/frame`);
   console.log(`       (${ms.toFixed(2)} ms per 400x256 projection over 4096 columns)`);
+});
+
+check("extractSpectralPeaks resolves sub-bin frequency via parabolic interpolation", () => {
+  const sr = 48000, fftSize = 4096;
+  const nBins = (fftSize >> 1) + 1;
+  const hzPerBin = (sr * 0.5) / (nBins - 1);
+  const bins = new Float32Array(nBins).fill(-120);
+  // Symmetric quadratic peak centered at bin 100.3
+  const centerBin = 100.3;
+  for (let b = 98; b <= 102; b++) {
+    const d = b - centerBin;
+    bins[b] = -10 - 12 * d * d;
+  }
+  const peaks = extractSpectralPeaks(bins, { sr, fMinHz: 0, fMaxHz: 20000, minDb: -90, maxPeaks: 8 });
+  assert.equal(peaks.length, 1);
+  const expectedHz = centerBin * hzPerBin;
+  assert.ok(Math.abs(peaks[0].hz - expectedHz) < 0.5, `got ${peaks[0].hz.toFixed(2)} vs ${expectedHz.toFixed(2)}`);
+});
+
+check("ParticleField retains time-ordered window and evicts oldest cleanly", () => {
+  const pf = new ParticleField(64);
+  for (let k = 0; k < 20; k++) pf.pushPeaks([{ hz: 440 + k * 100, db: -20 }], k * 0.1);
+  let seen = 0;
+  pf.forEachInWindow(0.5, 1.0, (t, hz) => {
+    assert.ok(t >= 0.5 && t <= 1.0);
+    assert.ok(hz >= 440);
+    seen++;
+  });
+  assert.equal(seen, 6);
+});
+
+check("blendMultiResBinsToColumn pulls lows from 8192-pt and highs from 1024-pt", () => {
+  const sr = 48000;
+  const lo = new Float32Array(4097).fill(-100);
+  const hi = new Float32Array(513).fill(-100);
+  // Put a 200 Hz tone ONLY in lo, and a 8000 Hz tone ONLY in hi
+  lo[Math.round((200 / 24000) * 4096)] = -6;
+  hi[Math.round((8000 / 24000) * 512)] = -8;
+  const col = blendMultiResBinsToColumn(lo, hi, { sr, rows: 256, fMinHz: 30, fMaxHz: 20000, freqScale: "log" });
+  const maxVal = Math.max(...col);
+  // Top quarter (highs) and bottom half (lows) should both show strong peaks
+  const hiMax = Math.max(...col.subarray(0, 80));
+  const loMax = Math.max(...col.subarray(140, 256));
+  assert.ok(maxVal > -15 && hiMax > -10 && loMax > -20, `loMax=${loMax.toFixed(1)} hiMax=${hiMax.toFixed(1)}`);
 });
 
 console.log(`\n${pass} passed, ${fail} failed`);

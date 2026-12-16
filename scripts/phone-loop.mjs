@@ -58,8 +58,15 @@ if (!adb) {
   process.exit(4);
 }
 
-const run = (args) => {
-  const r = spawnSync(adb, args, { encoding: "utf8" });
+const run = (args, timeout = 8000) => {
+  const r = spawnSync(adb, args, { encoding: "utf8", timeout });
+  if (r.error && r.error.code === "ETIMEDOUT") {
+    return {
+      ok: false,
+      out: "",
+      err: "adb timed out (phone adbd wedged — on phone, toggle Settings → Developer options → USB debugging OFF then ON)",
+    };
+  }
   return { ok: r.status === 0, out: (r.stdout || "").trim(), err: (r.stderr || "").trim() };
 };
 

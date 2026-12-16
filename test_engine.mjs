@@ -15,7 +15,7 @@ import {
   resolveLatticePull, resolveCavityRatio,
 } from "./src/engine/tracks.js";
 import {
-  octaveTileHex, itwaveEndomorphismWeights, applyKleinV4ToPlane, applyPFamilyRotation,
+  octaveTileHex, allwaveEndomorphismWeights, applyKleinV4ToPlane, applyPFamilyRotation,
   CANONICAL_SIN_HEX, CANONICAL_COS_HEX,
 } from "./src/agent/triad.mjs";
 import { buildFreqGrid, rgbaToConditionedPlane, conditionFrameSequence } from "./js/dsp.js";
@@ -275,7 +275,7 @@ const tl = makeTimeline({ P, C, slotDur: SLOT, freqs, planes });
   check("windows: sineReferenceScale normalizes Hann to 4/N", near(sineReferenceScale(wHann), 4 / 1024, 1e-12));
   check("windows: blackmanHarris has ~0.35875 mean", near(2 / (1024 * sineReferenceScale(wBH)), 0.35875, 1e-5));
 
-  check("colormaps: 9 palettes (itwave_emerald + 8 salvaged)", PALETTE_NAMES.length === 9, PALETTE_NAMES.join(","));
+  check("colormaps: 10 palettes (allwave_emerald + spectrolite + 8 salvaged)", PALETTE_NAMES.length === 10, PALETTE_NAMES.join(","));
   const gray = getLut("gray");
   check("colormaps: gray LUT is exact 0..255 identity ramp", gray[0] === 0 && gray[128 * 3] === 128 && gray[255 * 3] === 255);
   const gated = shade(0.2, { colormap: "gray", gate: 0.25 });
@@ -409,9 +409,9 @@ const tl = makeTimeline({ P, C, slotDur: SLOT, freqs, planes });
   check("triad: octaveTileHex 256b k=5 tiles 8b E7 via 01..01 repunit",
     octE7.atomHex === "E7" && octE7.repunitHex === "01".repeat(32) && octE7.tiledHex === "E7".repeat(32));
 
-  const endoHalf = itwaveEndomorphismWeights(1.0, 0.5);
-  const endoFlat = itwaveEndomorphismWeights(1.0, 1.0);
-  const endo3D = itwaveEndomorphismWeights(0.0, 1.0);
+  const endoHalf = allwaveEndomorphismWeights(1.0, 0.5);
+  const endoFlat = allwaveEndomorphismWeights(1.0, 1.0);
+  const endo3D = allwaveEndomorphismWeights(0.0, 1.0);
   check("triad: Quadrature Endomorphism cos²(πμ/2)+sin²(πμ/2)=1 & 3D unwind",
     near(endoHalf.quadratureSum, 1.0, 1e-6) && near(endoHalf.waveGain, Math.SQRT1_2, 1e-5)
     && endoFlat.waveGain === 0 && endoFlat.sliceGain === 1 && endo3D.waveGain === 1);
@@ -424,6 +424,56 @@ const tl = makeTimeline({ P, C, slotDur: SLOT, freqs, planes });
   const rot90 = applyPFamilyRotation(1, 0, [[0, -1], [1, 0]]);
   check("triad: P-Family unitary iqMatrix rotates (1,0) -> (0,1)",
     near(rot90.cos, 0, 1e-6) && near(rot90.sin, 1, 1e-6));
+}
+
+// ---------------------------------------------------------------- live keyboard renderLive (pitch, glide, Nyquist, env)
+{
+  const sr = 48000;
+  const P = 4, C = 8, slotDur = 0.25;
+  const freqs = new Float32Array([440, 880, 1760, 16000]);
+  const plane = new Float32Array(P * C);
+  for (let c = 0; c < C; c++) plane[0 * C + c] = 1; // single 440 Hz tone on row 0
+  const core = new AdditiveCore({ P, C, sr, slotDur, freqs, gain: 1, fadeMs: 0 });
+  core.setPlanes([plane]);
+
+  // 1. Octave up (pitch = 2.0) -> 880 Hz zero-crossings should be ~2x 440 Hz
+  const n = 4800; // 100 ms
+  const out1x = new Float32Array(n);
+  core.resetLivePhase();
+  core.renderLive(out1x, 0, n, { pitch: 1, targetPitch: 1, glideAlpha: 1, env: 1, targetEnv: 1, envAlpha: 1, loop: true });
+  const out2x = new Float32Array(n);
+  core.resetLivePhase();
+  core.renderLive(out2x, 0, n, { pitch: 2, targetPitch: 2, glideAlpha: 1, env: 1, targetEnv: 1, envAlpha: 1, loop: true });
+  const countUpCrossings = (buf) => {
+    let z = 0;
+    for (let i = 1; i < buf.length; i++) if (buf[i - 1] <= 0 && buf[i] > 0) z++;
+    return z;
+  };
+  const z1 = countUpCrossings(out1x); // ~44
+  const z2 = countUpCrossings(out2x); // ~88
+  check("live: pitch=2.0 transposes 440Hz -> 880Hz cleanly", Math.abs(z1 - 44) <= 1 && Math.abs(z2 - 88) <= 1, `z1=${z1} z2=${z2}`);
+
+  // 2. Smooth portamento glide moves pitch continuously without discontinuity
+  const glideState = { pitch: 2.0, targetPitch: 1.0, glideAlpha: 0.001, env: 1, targetEnv: 1, envAlpha: 1, loop: true };
+  const outGlide = new Float32Array(n);
+  core.resetLivePhase();
+  core.renderLive(outGlide, 0, n, glideState);
+  let maxStep = 0;
+  for (let i = 1; i < n; i++) maxStep = Math.max(maxStep, Math.abs(outGlide[i] - outGlide[i - 1]));
+  check("live: portamento glide converges smoothly with no clicks",
+    glideState.pitch < 1.05 && glideState.pitch > 0.99 && maxStep < 0.2,
+    `endPitch=${glideState.pitch.toFixed(4)} maxStep=${maxStep.toFixed(4)}`);
+
+  // 3. Nyquist guard mutes row 3 (16 kHz * 2 = 32 kHz > 23.28 kHz) cleanly
+  const hiPlane = new Float32Array(P * C);
+  for (let c = 0; c < C; c++) hiPlane[3 * C + c] = 1;
+  core.setPlanes([hiPlane]);
+  const outHi = new Float32Array(1024);
+  core.resetLivePhase();
+  core.renderLive(outHi, 0, 1024, { pitch: 2.0, targetPitch: 2.0, glideAlpha: 1, env: 1, targetEnv: 1, envAlpha: 1, loop: true });
+  let hiMax = 0;
+  for (let i = 0; i < outHi.length; i++) hiMax = Math.max(hiMax, Math.abs(outHi[i]));
+  check("live: Nyquist anti-alias guard mutes partials above 0.485*sr", hiMax === 0, `max=${hiMax}`);
 }
 
 console.log(failures === 0 ? "\nALL ENGINE TESTS PASSED." : `\n${failures} ENGINE TEST(S) FAILED.`);

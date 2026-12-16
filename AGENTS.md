@@ -1,4 +1,4 @@
-# AGENTS.md — Spectral Studio
+# AGENTS.md — AllWave (Spectral Studio)
 
 A spectrogram instrument: images become audio whose spectrum *is* the image. This file is the
 onboarding for an agent working on or with the project. The normative contract is
@@ -102,9 +102,10 @@ node test_adaptive_adsr.mjs && node review/check_synth.mjs  # 4-voice live adapt
 | path | what |
 |---|---|
 | `docs/AGENT-INTERFACE.md` | normative contract |
-| `docs/FOURIER-SPEC.md` | unified Fourier theory, channel profiles, sparse outline SNR, and Chime/BitWave/ItWave triad spec |
+| `docs/FOURIER-SPEC.md` | unified Fourier theory, channel profiles, sparse outline SNR, and Chime/BitWave/AllWave triad spec |
 | `docs/SUITE-CAUSALITY.md` | plain-English DAW/sound-design Rosetta Stone, wet/dry collapse, cylinder-to-sphere, floor-speed & cross-repo sync checklist |
 | `docs/ACOUSTIC-CONSENSUS.md` | real-world mobile & group-chat use case: anonymous classroom voting, pulse checks & trivia via spectral summing, `Ø` null tests & `I/Q` sensor expression |
+| `docs/aql_v2_concept_engineering_framework.md` | AQL v2 (Audio Query Language) use-case spec: WAV/PCM cartridges (`AQLX` RIFF chunk), zero-OCR FFT normalized cross-correlation search, and HTTP `Range` retrieval |
 | `agent/manifest.json` | generated tool catalogue |
 | `agent/examples/*.json` | one envelope per tool |
 | `studio/README.md` | UI wiring |
@@ -115,12 +116,12 @@ node test_adaptive_adsr.mjs && node review/check_synth.mjs  # 4-voice live adapt
 
 ## Downstream 3D destination — The Ramanujan Chime (`Preset #15`)
 
-ItWave audio exports (WAV/MP3 with the 64-byte L2 Slot-0 `'ST'` + CRC16-CCITT preamble from `studio/payload.js` / `studio/preamble.js`) play and decode natively inside the sibling 3D instrument **The Ramanujan Chime** (`C:\Users\trevor\Documents\Ramanujan Sphere`, served at `http://127.0.0.1:8080/`):
+AllWave audio exports (WAV/MP3 with the 64-byte L2 Slot-0 `'ST'` + CRC16-CCITT preamble from `studio/payload.js` / `studio/preamble.js`) play and decode natively inside the sibling 3D instrument **The Ramanujan Chime** (`C:\Users\trevor\Documents\Ramanujan Sphere`, served at `http://127.0.0.1:8080/`):
 
-- **Canonical demo patch:** **Preset `#15`** (`ItWave Slice — 3D Collapse λ ↔ Plasma-Orb Morph μ`) — deeplink `http://127.0.0.1:8080/?preset=15` (frozen screenshot: `?preset=15&static=1`).
+- **Canonical demo patch:** **Preset `#15`** (`AllWave Slice — 3D Collapse λ ↔ Plasma-Orb Morph μ`) — deeplink `http://127.0.0.1:8080/?preset=15` (frozen screenshot: `?preset=15&static=1`).
 - **True `PCM → L2 → STFT` round-trip:** Defaults to `physical-archive` (Vinyl/WAV, `sr = 28 kHz`), Canny sparse outline conditioning (`outline: true`), and a 24-frame **Plasma-Orb** showreel matching `js/glyph_grid.js` (`buildPlasmaShowreelSequence`), verified through acoustic L2 CRC16 decode and 1024-pt Radix-2 STFT (`STFT | Model` toggle keeps real audio STFT vs. pre-synthesis model explicit).
-- **Quadrature Endomorphism & Coherent Wireframe:** `ItWave Morph μ ∈ [0, 1]` exchanges the collapsed 1D waveform and 2D ItWave spectrogram via $\cos^2(\frac{\pi}{2}\mu) + \sin^2(\frac{\pi}{2}\mu) \equiv 1$, while the 26×26 polar wireframe mesh modulates coherently with STFT magnitude, frequency gradient, Event-Cam $\Delta$, and Klein $V_4$ twins.
-- **Monitor audio, 3D unwind & ModMatrix tap:** One-click studio-monitor playback with pure-volume mute (`#btnItWaveAudio`, dock-bar `#btnDockMute`, and `6 · Floor WT` — never freezes animation); audio stays steady across the reversible `λ: 1 → 0` 3D unwind while live STFT scanhead, peak frequency, and active-column energy naturally drive the 3D Morlet helix & Klein $V_4$ twins and feed the Chime's `tap_itwave` (`ItWave STFT`) ModMatrix vantage tap.
+- **Quadrature Endomorphism & Coherent Wireframe:** `AllWave Morph μ ∈ [0, 1]` exchanges the collapsed 1D waveform and 2D AllWave spectrogram via $\cos^2(\frac{\pi}{2}\mu) + \sin^2(\frac{\pi}{2}\mu) \equiv 1$, while the 26×26 polar wireframe mesh modulates coherently with STFT magnitude, frequency gradient, Event-Cam $\Delta$, and Klein $V_4$ twins.
+- **Monitor audio, 3D unwind & ModMatrix tap:** One-click studio-monitor playback with pure-volume mute (`#btnItWaveAudio`, dock-bar `#btnDockMute`, and `6 · Floor WT` — never freezes animation); audio stays steady across the reversible `λ: 1 → 0` 3D unwind while live STFT scanhead, peak frequency, and active-column energy naturally drive the 3D Morlet helix & Klein $V_4$ twins and feed the Chime's `tap_itwave` (`AllWave STFT`) ModMatrix vantage tap.
 - **Cross-suite spec:** See `docs/SUITE-CAUSALITY.md` (§5.1) and `Ramanujan Sphere/docs/TRIAD-COMPRESSION-BRIDGE.md`.
 
 ## Mobile testbed & cross-target awareness

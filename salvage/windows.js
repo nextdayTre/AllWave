@@ -15,7 +15,7 @@
 //
 // CONVENTION — the single most important detail in this file:
 //   symmetric  : denominator (N-1) — matches numpy.hanning / the RX11 TRD.
-//   periodic   : denominator N     — matches ItWave's js/dsp.js and every STFT that
+//   periodic   : denominator N     — matches AllWave's js/dsp.js and every STFT that
 //                                    needs a COLA overlap-add to sum to unity.
 // `makeWindow` defaults to PERIODIC because that is the analysis-correct choice for
 // a streaming STFT. Pass { periodic: false } only when reproducing the TRD tables.

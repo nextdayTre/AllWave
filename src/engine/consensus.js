@@ -86,8 +86,8 @@ export function buildHostFmProfile(
 ) {
   const cleanHost = String(hostId || "Room Host").trim();
   const cleanQ = String(questionId || "q1").trim();
-  const hHost = fnv1a32(`itwave-host|${cleanHost}`);
-  const hQ = fnv1a32(`itwave-q|${cleanHost}|${cleanQ}|${seq}|${timestampMs ?? ""}`);
+  const hHost = fnv1a32(`allwave-host|${cleanHost}`);
+  const hQ = fnv1a32(`allwave-q|${cleanHost}|${cleanQ}|${seq}|${timestampMs ?? ""}`);
 
   // Warm low carrier (110..175 Hz) + clean musical FM modulator ratio (1.5..3.5x)
   const carrierHz = Number((110 + ((hHost & 0xff) / 255) * 65).toFixed(2));

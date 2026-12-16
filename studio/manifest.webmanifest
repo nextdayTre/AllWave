@@ -1,0 +1,71 @@
+{
+  "id": "/studio/spectro.html",
+  "name": "AllWave — Spectral Studio",
+  "short_name": "AllWave",
+  "description": "Live 0–20 kHz spectrogram, dynamic spectral particles, and browser-native image-to-audio instrument.",
+  "start_url": "/studio/spectro.html",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#05070a",
+  "theme_color": "#05070a",
+  "icons": [
+    {
+      "src": "/studio/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/studio/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/studio/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/studio/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/studio/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Spectro (0–20 kHz)",
+      "short_name": "Spectro",
+      "url": "/studio/spectro.html",
+      "icons": [{ "src": "/studio/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Live Mic + Replay",
+      "short_name": "Live Mic",
+      "url": "/studio/live.html",
+      "icons": [{ "src": "/studio/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Image → Air",
+      "short_name": "Image → Air",
+      "url": "/studio/source.html",
+      "icons": [{ "src": "/studio/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Spectral Studio",
+      "short_name": "Studio",
+      "url": "/studio/index.html",
+      "icons": [{ "src": "/studio/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-// Pure, zero-DOM Mastering Pre-Flight DSP Module for ItWave.
+// Pure, zero-DOM Mastering Pre-Flight DSP Module for AllWave.
 // Runs identically in Node tests and browser studio:
 //   - DC offset measurement & 1-pole DC blocker
 //   - 24-bit live Bit Meter (Ozone-style per-bit activity ladder)

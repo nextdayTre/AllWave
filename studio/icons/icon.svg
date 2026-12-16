@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg-glow" cx="50%" cy="46%" r="58%">
+      <stop offset="0%" stop-color="#0d221c"/>
+      <stop offset="55%" stop-color="#070d13"/>
+      <stop offset="100%" stop-color="#05070a"/>
+    </radialGradient>
+    <linearGradient id="wave-grad" x1="72" y1="256" x2="440" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34de86"/>
+      <stop offset="55%" stop-color="#3ce2b4"/>
+      <stop offset="100%" stop-color="#42d4eb"/>
+    </linearGradient>
+    <filter id="glow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="12" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg-glow)"/>
+  <rect x="14" y="14" width="484" height="484" rx="100" fill="none" stroke="rgba(52,222,134,0.22)" stroke-width="4"/>
+  <!-- Subtle spectral horizon rails -->
+  <line x1="76" y1="168" x2="436" y2="168" stroke="rgba(164,198,214,0.10)" stroke-width="2"/>
+  <line x1="76" y1="256" x2="436" y2="256" stroke="rgba(164,198,214,0.14)" stroke-width="2"/>
+  <line x1="76" y1="344" x2="436" y2="344" stroke="rgba(164,198,214,0.10)" stroke-width="2"/>
+  <!-- Luminous AllWave signature waveform -->
+  <path d="M72 256 C100 256 108 164 136 164 C164 164 172 348 200 348 C228 348 236 132 264 132 C292 132 300 380 328 380 C356 380 364 184 392 184 C412 184 420 256 440 256"
+        fill="none" stroke="url(#wave-grad)" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+  <path d="M72 256 C100 256 108 164 136 164 C164 164 172 348 200 348 C228 348 236 132 264 132 C292 132 300 380 328 380 C356 380 364 184 392 184 C412 184 420 256 440 256"
+        fill="none" stroke="#d8fff0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/>
+</svg>

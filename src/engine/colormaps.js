@@ -1,4 +1,4 @@
-// Colormap LUTs for ItWave spectrogram & model-plane display (zero dependencies).
+// Colormap LUTs for AllWave spectrogram & model-plane display (zero dependencies).
 //
 // Build rule matches numpy: linspace(0, 1, 256) -> piecewise-linear interp ->
 // roundHalfToEven -> clamp [0, 255].
@@ -7,8 +7,9 @@
 export const LUT_SIZE = 256;
 
 export const PALETTE_LABELS = {
-  itwave_emerald: "ItWave Emerald",
-  harmor_thermal: "Harmor Thermal",
+  allwave_emerald: "AllWave Emerald",
+  spectrolite:     "Spectrolite Silver",
+  harmor_thermal:  "Harmor Thermal",
   harmor_blue:    "Harmor Blue",
   green_and_white:"RX11 Green & White",
   color:          "Companion Color",
@@ -19,14 +20,25 @@ export const PALETTE_LABELS = {
 };
 
 export const PALETTES = {
-  // ItWave's signature nWave obsidian-to-emerald-cyan phosphor ramp.
-  itwave_emerald: [
-    [0.0,  [5, 7, 10]],
-    [0.12, [6, 28, 22]],
-    [0.35, [12, 92, 56]],
-    [0.62, [42, 178, 102]],
-    [0.84, [110, 232, 148]],
-    [1.0,  [185, 255, 198]],
+  // AllWave's signature obsidian-to-emerald-cyan phosphor ramp with incandescent peak highlight.
+  allwave_emerald: [
+    [0.0,  [3, 5, 8]],
+    [0.14, [6, 26, 20]],
+    [0.36, [14, 96, 58]],
+    [0.62, [44, 186, 110]],
+    [0.84, [132, 240, 174]],
+    [0.95, [215, 255, 230]],
+    [1.0,  [248, 255, 252]],
+  ],
+  // Spectrolite-inspired velvet charcoal-to-incandescent silver-white monochrome phosphor.
+  spectrolite: [
+    [0.0,  [0, 0, 0]],
+    [0.14, [10, 12, 14]],
+    [0.32, [34, 38, 42]],
+    [0.54, [96, 102, 108]],
+    [0.74, [186, 192, 198]],
+    [0.88, [238, 242, 246]],
+    [1.0,  [255, 255, 255]],
   ],
   harmor_thermal: [
     [0.0,  [0, 0, 0]],
@@ -133,12 +145,13 @@ export function buildLut(points) {
 const cache = new Map();
 
 /** @returns {Uint8Array} cached 256x3 RGB LUT. */
-export function getLut(name = "itwave_emerald") {
-  if (!PALETTES[name]) {
+export function getLut(name = "allwave_emerald") {
+  const key = name === "itwave_emerald" ? "allwave_emerald" : name;
+  if (!PALETTES[key]) {
     throw new Error(`unknown colormap ${name}; have ${PALETTE_NAMES.join(", ")}`);
   }
-  if (!cache.has(name)) cache.set(name, buildLut(PALETTES[name]));
-  return cache.get(name);
+  if (!cache.has(key)) cache.set(key, buildLut(PALETTES[key]));
+  return cache.get(key);
 }
 
 export function lutIndex(norm) {
@@ -147,7 +160,7 @@ export function lutIndex(norm) {
 }
 
 /** Display pipeline: gate -> gamma -> LUT. */
-export function shade(norm, { colormap = "itwave_emerald", gamma = 1, gate = 0 } = {}) {
+export function shade(norm, { colormap = "allwave_emerald", gamma = 1, gate = 0 } = {}) {
   let v = Number.isFinite(norm) ? norm : 0;
   v = Math.max(0, Math.min(1, v));
   if (gate > 0 && v < gate) return [0, 0, 0];
@@ -160,7 +173,7 @@ export function shade(norm, { colormap = "itwave_emerald", gamma = 1, gate = 0 }
 /** Shade a normalized [0, 1] buffer into RGBA (w * h * 4). */
 export function buildRgba(norm, w, h, opts = {}) {
   const out = new Uint8ClampedArray(w * h * 4);
-  const { colormap = "itwave_emerald", gamma = 1, gate = 0 } = opts;
+  const { colormap = "allwave_emerald", gamma = 1, gate = 0 } = opts;
   const lut = getLut(colormap);
   const useGamma = gamma > 0 && gamma !== 1;
   const total = w * h;

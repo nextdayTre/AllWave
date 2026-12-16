@@ -3,8 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:,">
-<title>ItWave — Spectral Studio</title>
+<meta name="theme-color" content="#05070a">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>AllWave — Spectral Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -20,16 +24,16 @@
       <div class="brand">
         <svg class="brand-wave" viewBox="0 0 32 14" width="26" height="12" fill="none" aria-hidden="true">
           <defs>
-            <linearGradient id="itwave-stroke" x1="0" y1="7" x2="32" y2="7" gradientUnits="userSpaceOnUse">
+            <linearGradient id="allwave-stroke" x1="0" y1="7" x2="32" y2="7" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stop-color="#34de86"/>
               <stop offset="55%" stop-color="#3ce2b4"/>
               <stop offset="100%" stop-color="#42d4eb"/>
             </linearGradient>
           </defs>
           <path d="M1.5 7C3.8 7 4.4 2.2 6.8 2.2C9.2 2.2 9.8 11.8 12.2 11.8C14.6 11.8 15.3 3.2 17.7 3.2C20.1 3.2 20.9 10.6 23.3 10.6C25.5 10.6 26.6 7 30.5 7"
-                stroke="url(#itwave-stroke)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                stroke="url(#allwave-stroke)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span class="brand-name">ItWave</span>
+        <span class="brand-name">AllWave</span>
       </div>
       <div id="suite-nav-mount"></div>
     </div>
@@ -122,6 +126,10 @@
           <span class="sni-dot violet"></span>
           <span>Open Photo Album / Files</span>
         </button>
+        <button id="btn-text-card" type="button" class="src-nav-item" title="Load crisp readable Text Card or Ctrl+V paste any screenshot to play on the keyboard">
+          <span class="sni-dot green"></span>
+          <span>Text Card / Paste (Ctrl+V)</span>
+        </button>
         <a href="./synth.html" class="src-nav-item live-item" title="Open Live Webcam / Screen Adaptive-ADSR Synth">
           <span class="sni-dot cyan"></span>
           <span>Live Capture: Webcam / Screen</span>
@@ -210,7 +218,22 @@
             <div class="stage-tabs" role="tablist" aria-label="Stage view">
               <button id="tab-spec" type="button" class="seg-btn on" role="tab" aria-selected="true" title="Clean pre-synthesis partial model plane">Model</button>
               <button id="tab-stft" type="button" class="seg-btn" role="tab" aria-selected="false" title="Post-synthesis dBFS STFT analysis of rendered PCM audio">STFT</button>
-              <button id="tab-flip" type="button" class="seg-btn" role="tab" aria-selected="false" title="Slot flipbook and Event-Cam delta view">Flipbook / &Delta;</button>
+              <button id="tab-flip" type="button" class="seg-btn" role="tab" aria-selected="false" title="Full-frame Video-as-Audio Flipbook & real STFT audio decoder">Video / Flip</button>
+              <button id="tab-live" type="button" class="seg-btn" role="tab" aria-selected="false" title="Split Live Play stage: Source image scanline + real-time scrolling STFT waterfall">Live Play</button>
+            </div>
+            <div class="flip-ctls hidden" id="flip-ctls" role="group" aria-label="Video-as-Audio display mode">
+              <div class="stage-tabs flip-mode-seg">
+                <button type="button" class="seg-btn on" data-fmode="stft" title="Real STFT frame decoded directly from synthesized PCM audio">Audio STFT</button>
+                <button type="button" class="seg-btn" data-fmode="phosphor" title="Crisp green phosphor spectrogram plane">Phosphor</button>
+                <button type="button" class="seg-btn" data-fmode="event" title="Neuromorphic Event-Cam +ON / -OFF motion delta">Event &Delta;</button>
+                <button type="button" class="seg-btn" data-fmode="orig" title="Original RGB source frames for A/B comparison">Orig</button>
+              </div>
+              <div class="stage-tabs flip-fps-seg" title="Flipbook playback cadence">
+                <button type="button" class="seg-btn" data-fps="4">4fps</button>
+                <button type="button" class="seg-btn on" data-fps="8">8fps</button>
+                <button type="button" class="seg-btn" data-fps="12">12fps</button>
+              </div>
+              <button id="btn-flip-loop" type="button" class="chip-toggle on" aria-pressed="true" title="Loop video playback continuously">Loop</button>
             </div>
             <label class="blend-ctl" id="blend-ctl" title="Crossfade between PCM waveform (0%) and Spectrogram (100%)">
               <span class="blend-lbl mono">PCM</span>
@@ -427,7 +450,7 @@
 
             <label class="ctl">
               <span class="ctl-lbl">Cols</span>
-              <input id="inp-cols" type="range" min="8" max="64" step="1" value="12" data-agent-input="cols">
+              <input id="inp-cols" type="range" min="8" max="256" step="1" value="12" data-agent-input="cols">
               <b class="mono od-nowrap" id="lbl-cols">12</b>
             </label>
 
@@ -446,7 +469,8 @@
 
             <button id="btn-cal" type="button" class="ghost tiny-btn" title="One render pass to measure true peak">Calibrate</button>
             <span class="mono muted latency od-nowrap" id="latency"></span>
-            <button id="btn-toggle-rack" type="button" class="ghost tiny-btn" style="margin-left:auto" aria-pressed="true" title="Show or hide the 4-Oscillator 3D Wavetable Rack">4-Osc &#9662;</button>
+            <button id="btn-toggle-kb" type="button" class="ghost tiny-btn" style="margin-left:auto" aria-pressed="true" title="Show or hide the playable Tactile Piano Keyboard dock">Keys &#9662;</button>
+            <button id="btn-toggle-rack" type="button" class="ghost tiny-btn" aria-pressed="true" title="Show or hide the 4-Oscillator 3D Wavetable Rack">4-Osc &#9662;</button>
           </div>
 
           <!-- EXPANDED OPTICAL BENCH FOOTER STATUS BAR (View 2 only — matches Image #2!) -->
@@ -457,6 +481,7 @@
             <button id="btn-clear-sel" type="button" class="ghost tiny-btn hidden">Clear</button>
             <span class="spacer"></span>
             <span id="bench-band-info">STFT &middot; 48 kHz</span>
+            <button id="btn-toggle-kb-bench" type="button" class="ghost tiny-btn" title="Show or hide the playable Tactile Piano Keyboard">Keys</button>
           </div>
 
         </section>
@@ -466,6 +491,9 @@
 
   <!-- ==================== BOTTOM 4-OSCILLATOR 3D ISOMETRIC WAVETABLE RACK ==================== -->
   <div class="rack-dock timeline-only" id="studio-osc-rack"></div>
+
+  <!-- ==================== PLAYABLE TACTILE PIANO KEYBOARD DOCK ==================== -->
+  <div class="kb-dock" id="studio-kb-dock"></div>
 
   <!-- ==================== SLIDE-OVER EXPORT & ARC PAYLOAD DRAWER (Image #3) ==================== -->
   <div id="arc-backdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
@@ -689,7 +717,7 @@
             <label class="spec-row">
               <span>Color map</span>
               <select id="spec-cmap">
-                <option value="itwave_emerald" selected>ItWave Emerald</option>
+                <option value="allwave_emerald" selected>AllWave Emerald</option>
                 <option value="harmor_thermal">Harmor Thermal</option>
                 <option value="harmor_blue">Harmor Blue</option>
                 <option value="green_and_white">RX11 Green &amp; White</option>

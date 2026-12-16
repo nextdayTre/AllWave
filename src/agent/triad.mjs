@@ -1,4 +1,4 @@
-// Unified Triad Bridge (Ramanujan Chime <-> BitWave <-> ItWave) & Fourier Tuning Fork.
+// Unified Triad Bridge (Ramanujan Chime <-> BitWave <-> AllWave) & Fourier Tuning Fork.
 //
 // Pure, zero-dependency module runnable in Node (CLI/MCP/tests) and the browser (Studio UI).
 // Implements docs/FOURIER-SPEC.md §6.2–§6.6 & docs/SUITE-CAUSALITY.md §§1–5:
@@ -18,7 +18,7 @@ export const CANONICAL_NEG_COS_HEX = "01258ADEFEDA8521"; // ror(F1, W/4) (-cos)
 
 export const CHIME_PRESET_15 = Object.freeze({
   preset: 15,
-  name: "ItWave Slice — 3D Collapse λ ↔ Plasma-Orb Morph μ",
+  name: "AllWave Slice — 3D Collapse λ ↔ Plasma-Orb Morph μ",
   defaultBase: "http://127.0.0.1:8080/",
   profile: "physical-archive",
   sampleRate: 28000,
@@ -141,10 +141,10 @@ export function octaveTileHex(hex, octaveK = 0, targetWidthBits = null) {
 /**
  * Exact Quadrature Endomorphism Weights (Chime Preset #15 / TRIAD-COMPRESSION-BRIDGE Law 7):
  *   cos²(πμ/2) + sin²(πμ/2) ≡ 1
- * Smoothly trades collapsed 1D waveform (waveGain) for 2D ItWave spectrogram (sliceGain) at λ = 1,
+ * Smoothly trades collapsed 1D waveform (waveGain) for 2D AllWave spectrogram (sliceGain) at λ = 1,
  * while restoring waveGain -> 1.0 during 3D unwind (λ -> 0).
  */
-export function itwaveEndomorphismWeights(lambda = 1, mu = 0) {
+export function allwaveEndomorphismWeights(lambda = 1, mu = 0) {
   const lam = clamp(Number.isFinite(Number(lambda)) ? Number(lambda) : 1, 0, 1);
   const m = clamp(Number.isFinite(Number(mu)) ? Number(mu) : 0, 0, 1);
   const angle = 0.5 * Math.PI * m;
@@ -161,6 +161,9 @@ export function itwaveEndomorphismWeights(lambda = 1, mu = 0) {
     quadratureSum: roundN(c * c + s * s, 6),
   };
 }
+
+/** Backwards-compatible alias for allwaveEndomorphismWeights. */
+export const itwaveEndomorphismWeights = allwaveEndomorphismWeights;
 
 /**
  * Klein Four-Group V_4 2D Spectrogram Plane Operator (Chime Engine.applyKleinV4ToPlane):

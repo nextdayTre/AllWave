@@ -1,5 +1,5 @@
 /* ============================================================================
-   ItWave — Infinite Compassion Suite Shell & Design Tokens
+   AllWave — Infinite Compassion Suite Shell & Design Tokens
    Shared across Studio, Live Synth, Live Mic, Source, and Category Wave.
    Obsidian void · hairline geometry · 5 causal accents (emerald/cyan/amber/rose/violet)
    ============================================================================ */
@@ -141,7 +141,7 @@
   transform: scale(1.25);
 }
 
-/* ---------- ItWave Surface Switcher (Studio · Live Synth · Mic · Air · Wave Poll) ---------- */
+/* ---------- AllWave Surface Switcher (Studio · Live Synth · Mic · Air · Wave Poll) ---------- */
 .ic-surfaces {
   display: inline-flex;
   align-items: center;

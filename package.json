@@ -1,5 +1,5 @@
 {
-  "name": "spectral-timeline",
+  "name": "allwave",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -11,7 +11,9 @@
     "check:mic": "node review/check_mic.mjs",
     "check:source": "node review/check_source.mjs",
     "check:synth": "node review/check_synth.mjs",
+    "check:spectro": "node review/check_spectro.mjs",
     "phone": "node scripts/phone-loop.mjs",
+    "phone:spectro": "node scripts/phone-loop.mjs --page /studio/spectro.html",
     "phone:check": "node scripts/phone-loop.mjs --check",
     "agent": "node scripts/agent-cli.mjs",
     "mcp": "node scripts/mcp-server.mjs",

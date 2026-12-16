@@ -25,7 +25,10 @@ export class WorkletEngine extends AudioEngine {
     this.node = null;
     this.master = null;
     this._analyser = null;
+    this._specAnalyser = null;
     this._state = "idle";
+    this._liveMode = false;
+    this._pitchRatio = 1;
     this._posSamples = 0;
     this._total = 0;
     this._lastTick = { pos: 0, at: 0 };
@@ -53,6 +56,13 @@ export class WorkletEngine extends AudioEngine {
     this._analyser.fftSize = 2048;
     this._analyser.smoothingTimeConstant = 0.6;
     this._analyser.connect(this.master);
+
+    // Zero-smoothing high-resolution STFT tap for crisp scrolling text/image waterfall
+    this._specAnalyser = this.ctx.createAnalyser();
+    this._specAnalyser.fftSize = 2048;
+    this._specAnalyser.smoothingTimeConstant = 0.0;
+    this._specAnalyser.minDecibels = -92;
+    this._specAnalyser.maxDecibels = -4;
     this._setState("ready");
     return this;
   }
@@ -110,6 +120,7 @@ export class WorkletEngine extends AudioEngine {
       },
     });
     this.node.connect(this._analyser);
+    if (this._specAnalyser) this.node.connect(this._specAnalyser);
 
     this._total = timeline.planes.length * Math.round((timeline.slotDur / this.speed) * this._sr);
     this._posSamples = 0;
@@ -120,7 +131,13 @@ export class WorkletEngine extends AudioEngine {
       if (m.type === "tick") {
         this._posSamples = m.pos | 0;
         this._lastTick = { pos: m.pos | 0, at: this.ctx.currentTime };
+        if (typeof m.pitch === "number") this._pitchRatio = m.pitch;
         this.emit("position", this.position);
+      } else if (m.type === "noteEnded") {
+        this._posSamples = m.pos | 0;
+        this._liveMode = false;
+        this._setState("paused");
+        this.emit("noteEnded", this.position);
       } else if (m.type === "ended") {
         this._posSamples = this._total;
         this._setState("paused");
@@ -152,6 +169,8 @@ export class WorkletEngine extends AudioEngine {
     if (!this.node) return;
     clearTimeout(this._pauseTimer);
     if (this.ctx.state !== "running") this.ctx.resume();
+    this._liveMode = false;
+    this._pitchRatio = 1;
     const t = this.ctx.currentTime;
     const g = this.master.gain;
     g.cancelScheduledValues(t);
@@ -159,6 +178,51 @@ export class WorkletEngine extends AudioEngine {
     g.linearRampToValueAtTime(1, t + 0.012);
     this.node.port.postMessage({ type: "play", on: true });
     this._setState("playing");
+  }
+
+  /** Play the current timeline/slot live from a musical key with optional legato portamento glide. */
+  noteOn(midi, { rootMidi = 60, glideMs = 65, legato = false, loop = true, slotIndex = -1, attackMs = 8 } = {}) {
+    if (!this.node || !this.ctx) return 1;
+    clearTimeout(this._pauseTimer);
+    if (this.ctx.state !== "running") this.ctx.resume();
+    const pitchRatio = Math.pow(2, (Number(midi) - Number(rootMidi)) / 12);
+    this._pitchRatio = pitchRatio;
+    this._liveMode = true;
+    const t = this.ctx.currentTime;
+    const g = this.master.gain;
+    g.cancelScheduledValues(t);
+    g.setValueAtTime(Math.max(g.value, 0.0001), t);
+    g.linearRampToValueAtTime(1, t + 0.008);
+    this.node.port.postMessage({
+      type: "noteOn",
+      pitchRatio,
+      glideMs,
+      legato: !!legato,
+      loop: loop !== false,
+      slotIndex,
+      attackMs,
+    });
+    this._setState("playing");
+    return pitchRatio;
+  }
+
+  /** Smoothly bend pitch while a key is already held. */
+  noteGlide(midi, { rootMidi = 60, glideMs = 65 } = {}) {
+    if (!this.node || !this._liveMode) return this._pitchRatio;
+    const pitchRatio = Math.pow(2, (Number(midi) - Number(rootMidi)) / 12);
+    this._pitchRatio = pitchRatio;
+    this.node.port.postMessage({ type: "noteGlide", pitchRatio, glideMs });
+    return pitchRatio;
+  }
+
+  /** Smooth click-free key release fade. */
+  noteOff({ releaseMs = 35 } = {}) {
+    if (!this.node || !this._liveMode) return;
+    this.node.port.postMessage({ type: "noteOff", releaseMs });
+  }
+
+  setLiveSlot(slotIndex = -1) {
+    if (this.node) this.node.port.postMessage({ type: "liveSlot", slotIndex });
   }
 
   pause() {
@@ -248,6 +312,9 @@ export class WorkletEngine extends AudioEngine {
   get duration() { return this._total / this._sr; }
   get state() { return this._state; }
   get analyser() { return this._analyser; }
+  get specAnalyser() { return this._specAnalyser; }
+  get liveMode() { return this._liveMode; }
+  get pitchRatio() { return this._pitchRatio; }
   get sampleRate() { return this._sr; }
   /** Conservative peak estimate for the current timeline (no render). */
   get peakEstimate() { return this.model ? CREST_MAX * this.model.totalRms() : 0; }

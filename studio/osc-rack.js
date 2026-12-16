@@ -149,7 +149,7 @@ export function spectrumToWaveSlice(spec, pts = 48, { quad = "cos", polarity = 1
   }
   if (!activeIdx.length || energy < 1e-6) return out;
 
-  // Synthesize crisp multi-harmonic 1-cycle wave using ItWave's Schroeder phase progression
+  // Synthesize crisp multi-harmonic 1-cycle wave using AllWave's Schroeder phase progression
   // so dense spectra never flatten/cancel while sparse spectra show pure harmonic partials.
   const stride = Math.max(1, Math.ceil(activeIdx.length / 16));
   const qOff = quad === "sin" ? 0 : (Math.PI * 0.5);

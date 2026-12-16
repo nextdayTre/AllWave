@@ -22,6 +22,8 @@ import { buildTuningForkFrames, parseTriadInput, triadFrameToPlanes, CANONICAL_S
 import { createBridge } from "./bridge.js";
 import { mountSuiteNav } from "./suite-nav.js";
 import { createOscRack, spectrumToWaveSlice } from "./osc-rack.js";
+import { createKeyboardBench, renderTextCardRGBA } from "./keyboard-bench.js";
+import { initPwa } from "./pwa.js";
 import {
   analyzeBitActivity,
   noiseShapingCurveDb,
@@ -112,7 +114,7 @@ const BENCH_DEFAULTS = {
   kaiserBeta: 8,
   reassign: false,
   freqScale: "auto",      // "auto" | "linear" | "log"
-  colormap: "itwave_emerald",
+  colormap: "allwave_emerald",
   gamma: 1.0,
   lowDb: -80,
   highDb: 0,
@@ -125,7 +127,15 @@ const pointer = { inside: false, x: 0, y: 0, dragging: false, moved: false, star
 
 // Local DAW / Two-View UI state (strictly visual — never mutates agent publicState).
 let oscRack = null;
+let kbBench = null;
 let benchExpanded = false;
+const flip = {
+  mode: "stft",       // "stft" | "phosphor" | "event" | "orig"
+  loop: true,
+  cacheKey: "",
+  stftFrames: new Map(), // slotIdx -> HTMLCanvasElement (decoded from real PCM audio)
+  phosphorFrames: new Map(), // slotIdx -> HTMLCanvasElement (crisp emerald phosphor)
+};
 let benchTool = "scrub"; // "scrub" | "marquee"
 let selectionBox = null; // { x0, x1, y0, y1 } normalized to [0..1] full timeline/band
 let drawerOpen = false;
@@ -206,15 +216,128 @@ function applyProfileDefaults(profileId, { silent = false } = {}) {
 
 function loadDemo(frames = 12, opts = {}) {
   const n = Math.max(12, Math.min(48, Math.round(Number(frames) || 12)));
-  const seq = buildPlasmaShowreelSequence({ bpm: 120, beatsPerFrame: 0.5, totalFrames: n, width: 320, height: 180 });
+  const seq = buildPlasmaShowreelSequence({ bpm: 120, beatsPerFrame: opts.videoMode ? 0.25 : 0.5, totalFrames: n, width: 320, height: 180 });
   state.slots = [];
   for (const f of seq.frames) addSlotFromRGBA(f.filename, f.grid.rgba, f.grid.width, f.grid.height);
   state.selected = 0;
   state.sourceKind = "demo";
   state.triadMeta = null;
+  if (opts.videoMode) {
+    // Crisp 24-frame linear-Hz Video-as-Audio showreel (matches Chime Preset #15 sparse outline STFT clarity)
+    state.freqAxis = "linear";
+    state.fMinHz = 200;
+    state.fMaxHz = 12000;
+    state.bandwidthHz = 11800;
+    state.condMode = "outline";
+    state.breathing = false;
+    state.quadrature = "off";
+    state.preamble = false;
+    state.pilots = false;
+    state.rows = 128;
+    state.cols = 24;
+    state.slotDur = 0.25;
+    state.speed = 1;
+    syncControlsFromState();
+    document.querySelectorAll("[data-fps]").forEach((b) => b.classList.toggle("on", b.dataset.fps === "4"));
+    setStageViewMode("flipbook");
+  }
   $("proj").textContent = `plasma_showreel · ${state.slots.length} frames`;
   if (!opts.silent) scheduleRebuild(0);
   return state.slots.length;
+}
+
+function normalizePastedScreenshotRGBA(rgba, w, h) {
+  // Detect light-background screenshots (e.g. black text on white page) and invert to luminous ink on pure black
+  const n = w * h;
+  let lumaSum = 0;
+  const step = Math.max(1, Math.floor(n / 4096));
+  let samples = 0;
+  for (let i = 0; i < n; i += step) {
+    const o = i * 4;
+    lumaSum += (0.299 * rgba[o] + 0.587 * rgba[o + 1] + 0.114 * rgba[o + 2]) / 255;
+    samples++;
+  }
+  const avgLuma = samples ? lumaSum / samples : 0;
+  if (avgLuma <= 0.55) return rgba;
+  const out = new Uint8ClampedArray(rgba.length);
+  for (let i = 0; i < rgba.length; i += 4) {
+    out[i] = 255 - rgba[i];
+    out[i + 1] = 255 - rgba[i + 1];
+    out[i + 2] = 255 - rgba[i + 2];
+    out[i + 3] = rgba[i + 3];
+  }
+  return out;
+}
+
+function loadPlayableVisualSlot(name, rgba, w, h, { replaceDemo = true, autoInvertLight = false } = {}) {
+  const pixels = autoInvertLight ? normalizePastedScreenshotRGBA(rgba, w, h) : rgba;
+  if (replaceDemo && state.sourceKind === "demo") {
+    state.slots = [];
+  }
+  addSlotFromRGBA(name, pixels, w, h);
+  state.selected = state.slots.length - 1;
+  state.sourceKind = "files";
+  state.triadMeta = null;
+  state.freqAxis = "linear";
+  state.fMinHz = 220;
+  state.fMaxHz = 7400;
+  state.bandwidthHz = 16000;
+  state.condMode = "raw";
+  state.breathing = false;
+  state.quadrature = "off";
+  state.rows = 256;
+  state.cols = 200;
+  state.slotDur = 4;
+  syncControlsFromState();
+  $("proj").textContent = name.slice(0, 28);
+  setStageViewMode("live");
+  if (kbBench) kbBench.clearWaterfall();
+  scheduleRebuild(0);
+}
+
+function loadDefaultTextCard() {
+  const card = renderTextCardRGBA(
+    "The Truth Hz: Sound Was Here First",
+    "Cognition burns calories, depiction rides photons, and speech vibrates air. Press any key below to hear and bend these words live in the frequency domain."
+  );
+  loadPlayableVisualSlot("text_card.png", card.rgba, card.w, card.h, { replaceDemo: true });
+}
+
+async function handlePastedBlob(blob, label = "pasted_screenshot.png") {
+  if (!blob) return false;
+  setBusy(true, "loading pasted screenshot…");
+  try {
+    const { rgba, w, h } = await decodeFileToRGBA(blob);
+    loadPlayableVisualSlot(label, rgba, w, h, { replaceDemo: true, autoInvertLight: true });
+    $("export-note").textContent = `pasted ${w}×${h} screenshot — play any key below`;
+    return true;
+  } catch (err) {
+    $("export-note").textContent = `paste failed: ${err.message || err}`;
+    return false;
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function pasteFromClipboardApi() {
+  if (!navigator.clipboard || typeof navigator.clipboard.read !== "function") {
+    $("export-note").textContent = "Press Ctrl+V (Cmd+V) anywhere to paste a screenshot";
+    return false;
+  }
+  try {
+    const items = await navigator.clipboard.read();
+    for (const item of items) {
+      const imgType = item.types.find((t) => t.startsWith("image/"));
+      if (imgType) {
+        const blob = await item.getType(imgType);
+        return await handlePastedBlob(blob, `clipboard_${Date.now() % 10000}.png`);
+      }
+    }
+    $("export-note").textContent = "No image in clipboard — take a screenshot and press Ctrl+V";
+  } catch (_) {
+    $("export-note").textContent = "Press Ctrl+V (Cmd+V) anywhere to paste a screenshot";
+  }
+  return false;
 }
 
 function loadTuningFork(opts = {}) {
@@ -601,25 +724,121 @@ function sizeOffscreen() {
 const flipCanvas = document.createElement("canvas");
 const flipCtx = flipCanvas.getContext("2d");
 
+function clearFlipCaches() {
+  flip.stftFrames.clear();
+  flip.phosphorFrames.clear();
+  flip.cacheKey = "";
+}
+
+function getFlipPhosphorCanvas(idx, slot) {
+  const key = `${bench.colormap}|${bench.gamma}|${state.slots.length}`;
+  if (flip.cacheKey !== key) {
+    flip.phosphorFrames.clear();
+    flip.cacheKey = key;
+  }
+  if (flip.phosphorFrames.has(idx)) return flip.phosphorFrames.get(idx);
+  const { rgba, w, h } = slot;
+  const lut = getLut(bench.colormap);
+  const out = new Uint8ClampedArray(w * h * 4);
+  const n = w * h;
+  const useGamma = bench.gamma > 0 && bench.gamma !== 1;
+  for (let i = 0; i < n; i++) {
+    const o = i * 4;
+    let v = (0.299 * rgba[o] + 0.587 * rgba[o + 1] + 0.114 * rgba[o + 2]) / 255;
+    if (useGamma && v > 0) v = Math.pow(v, bench.gamma);
+    const li = lutIndex(v) * 3;
+    out[o] = lut[li];
+    out[o + 1] = lut[li + 1];
+    out[o + 2] = lut[li + 2];
+    out[o + 3] = 255;
+  }
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  c.getContext("2d").putImageData(new ImageData(out, w, h), 0, 0);
+  flip.phosphorFrames.set(idx, c);
+  return c;
+}
+
+function getFlipStftCanvas(slotIdx, timelineSlotIdx) {
+  if (flip.stftFrames.has(slotIdx)) return flip.stftFrames.get(slotIdx);
+  ensurePcmBuffer();
+  const pcm = state.pcm;
+  if (!pcm || !pcm.length) return null;
+  const totalSlots = Math.max(1, state.planes.length);
+  const sr = state.pcmSr || SR;
+  const slotSamples = Math.max(64, Math.floor(pcm.length / totalSlots));
+  const s0 = Math.max(0, Math.min(pcm.length - 64, timelineSlotIdx * slotSamples));
+  const s1 = Math.min(pcm.length, s0 + slotSamples);
+  const effDur = (s1 - s0) / sr;
+  // 1024-pt STFT resolves 128 linear rows cleanly (~47 Hz/bin at 48 kHz) while keeping crisp temporal detail
+  const fftSize = effDur <= 0.14 ? 512 : 1024;
+  const outW = 192;
+  const outH = 128;
+  const fScale = effectiveFreqScale();
+  const fMin = fScale === "linear" ? Math.max(0, state.fMinHz) : Math.max(16, state.fMinHz);
+  const fMax = Math.max(fMin + 100, state.fMaxHz);
+  const res = computeStftViewport(pcm, sr, {
+    startSample: s0,
+    endSample: s1,
+    outW,
+    outH,
+    fftSize,
+    windowName: "hann",
+    fMinHz: fMin,
+    fMaxHz: fMax,
+    freqScale: fScale,
+    lowDb: -80,
+    highDb: 0,
+    reassign: false,
+  });
+  // Auto-anchor per-frame dynamic range (peak - 38 dB .. peak) so real STFT contours pop cleanly against black
+  let peakDb = -120;
+  for (let i = 0; i < res.db.length; i++) if (res.db[i] > peakDb) peakDb = res.db[i];
+  const hiDb = Math.max(-50, peakDb);
+  const loDb = hiDb - 36;
+  const norm = new Float32Array(res.db.length);
+  const invSpan = 1 / Math.max(1e-6, hiDb - loDb);
+  for (let i = 0; i < res.db.length; i++) {
+    const v = (res.db[i] - loDb) * invSpan;
+    norm[i] = v <= 0 ? 0 : v >= 1 ? 1 : v;
+  }
+  const rgba = buildRgba(norm, outW, outH, {
+    colormap: bench.colormap,
+    gamma: 1.25,
+    gate: 0.12,
+  });
+  const c = document.createElement("canvas");
+  c.width = outW; c.height = outH;
+  c.getContext("2d").putImageData(new ImageData(rgba, outW, outH), 0, 0);
+  flip.stftFrames.set(slotIdx, c);
+  return c;
+}
+
 function renderFlipbookStage() {
   if (!hero.width || !hero.height) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
   hctx.fillStyle = "#05070a";
   hctx.fillRect(0, 0, hero.width, hero.height);
   if (!state.slots.length) return;
 
   const effDur = state.slotDur / state.speed;
   const pos = state.engine ? state.engine.position : 0;
+  const totalDur = Math.max(1e-6, (state.planes.length || state.slots.length) * effDur);
   let slotIdx = state.playing ? Math.floor(pos / Math.max(1e-6, effDur)) : state.selected;
-  if (state.playing && state.preamble) slotIdx = slotIdx - 1;
-  const isPreamble = state.playing && state.preamble && slotIdx < 0;
+  const preSlots = state.preamble ? 1 : 0;
+  if (state.playing && preSlots) slotIdx = slotIdx - 1;
+  const isPreamble = state.playing && preSlots > 0 && slotIdx < 0;
 
-  let srcRgba, srcW, srcH, caption;
+  let drawCanvas = null;
+  let caption = "";
+  let frameAspect = 16 / 9;
+  const idx = Math.max(0, Math.min(state.slots.length - 1, slotIdx));
+  const fps = (1 / Math.max(1e-4, effDur)).toFixed(1);
+
   if (isPreamble) {
-    // Show Slot-0 acoustic barcode plane
     const pl = state.planes[0];
-    srcW = state.cols;
-    srcH = state.rows;
-    srcRgba = new Uint8ClampedArray(srcW * srcH * 4);
+    const srcW = state.cols, srcH = state.rows;
+    const srcRgba = new Uint8ClampedArray(srcW * srcH * 4);
     for (let y = 0; y < srcH; y++) {
       const rOff = (srcH - 1 - y) * srcW;
       for (let x = 0; x < srcW; x++) {
@@ -631,42 +850,90 @@ function renderFlipbookStage() {
         srcRgba[o + 3] = 255;
       }
     }
+    flipCanvas.width = srcW; flipCanvas.height = srcH;
+    flipCtx.putImageData(new ImageData(srcRgba, srcW, srcH), 0, 0);
+    drawCanvas = flipCanvas;
     caption = "SLOT 0 · ACOUSTIC L2 PREAMBLE (512b CRC16)";
   } else {
-    const idx = Math.max(0, Math.min(state.slots.length - 1, slotIdx));
     const s = state.slots[idx];
-    if ((state.condMode === "event" || state.condMode === "hybrid") && state.onPlanes && state.offPlanes && state.onPlanes[idx]) {
-      srcW = state.cols;
-      srcH = state.rows;
-      srcRgba = renderEventOnOffRGBA(state.onPlanes[idx], state.offPlanes[idx], state.rows, state.cols);
-      caption = `EVENT-CAM Δ · #${pad2(idx + 1)} ${s.name}`;
+    frameAspect = s.w && s.h ? s.w / s.h : (16 / 9);
+    const mode = flip.mode;
+    if (mode === "stft") {
+      drawCanvas = getFlipStftCanvas(idx, idx + preSlots) || getFlipPhosphorCanvas(idx, s);
+      caption = `AUDIO STFT · FRAME ${pad2(idx + 1)}/${state.slots.length} · ${fps} FPS`;
+    } else if (mode === "event") {
+      if (state.onPlanes && state.offPlanes && state.onPlanes[idx]) {
+        const srcW = state.cols, srcH = state.rows;
+        const evRgba = renderEventOnOffRGBA(state.onPlanes[idx], state.offPlanes[idx], state.rows, state.cols);
+        flipCanvas.width = srcW; flipCanvas.height = srcH;
+        flipCtx.putImageData(new ImageData(new Uint8ClampedArray(evRgba), srcW, srcH), 0, 0);
+      } else {
+        const prevSlot = state.slots[(idx - 1 + state.slots.length) % state.slots.length];
+        const w = s.w, h = s.h;
+        const cur = s.rgba, prv = prevSlot.rgba;
+        const out = new Uint8ClampedArray(w * h * 4);
+        for (let i = 0; i < cur.length; i += 4) {
+          const l1 = (0.299 * cur[i] + 0.587 * cur[i + 1] + 0.114 * cur[i + 2]) / 255;
+          const l0 = (0.299 * prv[i] + 0.587 * prv[i + 1] + 0.114 * prv[i + 2]) / 255;
+          const d = l1 - l0;
+          if (d > 0.03) { out[i] = 40; out[i + 1] = Math.min(255, Math.round(d * 520)); out[i + 2] = 120; }
+          else if (d < -0.03) { out[i] = 20; out[i + 1] = Math.min(255, Math.round(-d * 360)); out[i + 2] = Math.min(255, Math.round(-d * 560)); }
+          out[i + 3] = 255;
+        }
+        flipCanvas.width = w; flipCanvas.height = h;
+        flipCtx.putImageData(new ImageData(out, w, h), 0, 0);
+      }
+      drawCanvas = flipCanvas;
+      caption = `EVENT-CAM Δ · FRAME ${pad2(idx + 1)}/${state.slots.length} · ${fps} FPS`;
+    } else if (mode === "orig") {
+      flipCanvas.width = s.w; flipCanvas.height = s.h;
+      flipCtx.putImageData(new ImageData(new Uint8ClampedArray(s.rgba), s.w, s.h), 0, 0);
+      drawCanvas = flipCanvas;
+      caption = `ORIGINAL · FRAME ${pad2(idx + 1)}/${state.slots.length} · ${fps} FPS`;
     } else {
-      srcW = s.w;
-      srcH = s.h;
-      srcRgba = s.rgba;
-      caption = `FLIPBOOK · #${pad2(idx + 1)}/${state.slots.length} ${s.name}`;
+      drawCanvas = getFlipPhosphorCanvas(idx, s);
+      caption = `PHOSPHOR · FRAME ${pad2(idx + 1)}/${state.slots.length} · ${fps} FPS`;
     }
   }
 
-  flipCanvas.width = srcW;
-  flipCanvas.height = srcH;
-  flipCtx.putImageData(new ImageData(new Uint8ClampedArray(srcRgba), srcW, srcH), 0, 0);
-
-  const scale = Math.min((hero.width * 0.92) / srcW, (hero.height * 0.88) / srcH);
-  const dw = Math.round(srcW * scale);
-  const dh = Math.round(srcH * scale);
+  // Fit cleanly into a cinema-framed 16:9 / source-aspect viewport with progress bar below
+  const padTop = Math.round(28 * dpr);
+  const padBot = Math.round(20 * dpr);
+  const padX = Math.round(18 * dpr);
+  const availW = Math.max(40, hero.width - padX * 2);
+  const availH = Math.max(40, hero.height - padTop - padBot);
+  let dw = availW;
+  let dh = Math.round(dw / frameAspect);
+  if (dh > availH) {
+    dh = availH;
+    dw = Math.round(dh * frameAspect);
+  }
   const dx = Math.round((hero.width - dw) * 0.5);
-  const dy = Math.round((hero.height - dh) * 0.5);
+  const dy = Math.round(padTop + (availH - dh) * 0.5);
 
-  hctx.imageSmoothingEnabled = srcW >= 64;
-  hctx.drawImage(flipCanvas, dx, dy, dw, dh);
-  hctx.strokeStyle = "rgba(52,222,134,0.35)";
-  hctx.lineWidth = 1;
+  if (drawCanvas) {
+    hctx.imageSmoothingEnabled = true;
+    hctx.drawImage(drawCanvas, dx, dy, dw, dh);
+  }
+
+  // Subtle polarity-aware frame border (+POS emerald / -NEG cyan)
+  const isNeg = state.breathing && (idx & 1) === 1;
+  hctx.strokeStyle = isNeg ? "rgba(66, 212, 235, 0.52)" : "rgba(52, 222, 134, 0.48)";
+  hctx.lineWidth = Math.max(1.2, 1.4 * dpr);
   hctx.strokeRect(dx + 0.5, dy + 0.5, dw - 1, dh - 1);
 
-  hctx.font = `${Math.max(11, Math.round(hero.height * 0.032))}px "JetBrains Mono", monospace`;
-  hctx.fillStyle = "rgba(110,242,176,0.9)";
-  hctx.fillText(caption, dx + 10, Math.max(20, dy - 10));
+  // Clean live video progress bar directly underneath the frame
+  const barY = dy + dh + Math.round(6 * dpr);
+  const barH = Math.max(3, Math.round(3.5 * dpr));
+  const prog = state.playing
+    ? Math.max(0, Math.min(1, pos / totalDur))
+    : (idx + 0.5) / Math.max(1, state.slots.length);
+  hctx.fillStyle = "rgba(255, 255, 255, 0.1)";
+  hctx.fillRect(dx, barY, dw, barH);
+  hctx.fillStyle = isNeg ? "#42d4eb" : "#34de86";
+  hctx.fillRect(dx, barY, Math.round(dw * prog), barH);
+
+  drawHudPill(caption, dx, Math.max(4 * dpr, dy - 24 * dpr), dpr, isNeg ? "#7be7f8" : "#6ef2b0");
 }
 
 function columnImage(vals, H) {
@@ -696,6 +963,7 @@ let pcmTimer = 0;
 
 function invalidateStftCache() {
   stftCache = null;
+  clearFlipCaches();
 }
 
 function effectiveFreqScale() {
@@ -1486,8 +1754,38 @@ function drawHudPill(text, x, y, dpr, color = "#dce6f2") {
   hctx.restore();
 }
 
-function renderHeroStage() {
+function renderHeroStage(nowTs = 0) {
   if (!hero.width || !hero.height) return;
+  if (state.stageView === "live" && kbBench) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const effSlotDur = Math.max(1e-6, state.slotDur / state.speed);
+    const pos = state.engine ? state.engine.position : 0;
+    const preSlots = state.preamble ? 1 : 0;
+    const rawSlot = Math.floor(pos / effSlotDur) - preSlots;
+    const activeIdx = state.engine && state.engine.liveMode && kbBench.state.slotLock
+      ? Math.max(0, Math.min(state.slots.length - 1, state.selected))
+      : Math.max(0, Math.min(state.slots.length - 1, rawSlot >= 0 ? rawSlot : state.selected));
+    const slotFrac = ((pos % effSlotDur) + effSlotDur) % effSlotDur / effSlotDur;
+    const liveAnalyser = (state.engine && (state.engine.specAnalyser || state.engine.analyser)) || null;
+    kbBench.drawLiveStage(hctx, hero.width, hero.height, dpr, {
+      slot: state.slots[activeIdx] || state.slots[0] || null,
+      slotFrac: state.playing ? slotFrac : 0,
+      playing: state.playing,
+      analyser: liveAnalyser,
+      sr: state.engine ? state.engine.sampleRate : SR,
+      colormap: bench.colormap,
+      gamma: bench.gamma,
+      lowDb: bench.lowDb,
+      highDb: bench.highDb,
+      gateDb: bench.gateDb,
+      freqAxis: bench.freqScale === "auto" ? state.freqAxis : bench.freqScale,
+      fMinHz: state.fMinHz,
+      fMaxHz: state.fMaxHz,
+      pitchRatio: state.engine ? state.engine.pitchRatio : 1,
+      nowTs: nowTs || performance.now(),
+    });
+    return;
+  }
   if (state.stageView === "flipbook") {
     renderFlipbookStage();
     return;
@@ -1604,12 +1902,7 @@ function pushLiveColumn(ts) {
 
 function heroLoop(ts) {
   requestAnimationFrame(heroLoop);
-  const interval = state.colIntervalMs || 42;
-  if (state.playing && ts - lastColAt > interval) {
-    lastColAt = ts;
-    pushLiveColumn(ts);
-  }
-  renderHeroStage();
+  renderHeroStage(ts);
 }
 
 // ---------------------------------------------------------------- filmstrip
@@ -1651,7 +1944,12 @@ function renderFilmstrip() {
 
     card.onclick = () => {
       state.selected = i;
-      if (state.engine && state.timeline) state.engine.seek(i * state.slotDur);
+      if (state.engine && state.timeline) {
+        state.engine.seek(i * state.slotDur);
+        if (kbBench && kbBench.state.slotLock) {
+          state.engine.setLiveSlot(i + (state.preamble ? 1 : 0));
+        }
+      }
       renderFilmstrip();
       updateTransport();
     };
@@ -2099,13 +2397,12 @@ function tick() {
 function togglePlay() {
   if (!state.engine || !state.timeline) return;
   if (state.playing) {
+    if (kbBench && state.engine.liveMode) kbBench.releaseAll();
     state.engine.pause();
     state.playing = false;
   } else {
-    // Start from a clean waterfall so the live image is only what actually played.
-    offCtx.fillStyle = "#05070a";
-    offCtx.fillRect(0, 0, off.width, off.height);
-    colX = 0;
+    // Keep the crisp Model spectrogram intact on play (do not wipe to black!).
+    state.engine.setLoop(state.stageView === "flipbook" && flip.loop);
     state.engine.play();
     state.playing = true;
     lastColAt = 0;
@@ -2204,9 +2501,16 @@ function setStageViewMode(mode) {
   $("tab-stft").setAttribute("aria-selected", String(mode === "stft"));
   $("tab-flip").classList.toggle("on", mode === "flipbook");
   $("tab-flip").setAttribute("aria-selected", String(mode === "flipbook"));
-  $("blend-ctl").classList.toggle("hidden", mode === "flipbook");
-  $("btn-grid").classList.toggle("hidden", mode === "flipbook");
-  $("btn-spec-settings").classList.toggle("hidden", mode === "flipbook");
+  if ($("tab-live")) {
+    $("tab-live").classList.toggle("on", mode === "live");
+    $("tab-live").setAttribute("aria-selected", String(mode === "live"));
+  }
+  const hideBenchCtls = mode === "flipbook" || mode === "live";
+  $("blend-ctl").classList.toggle("hidden", hideBenchCtls);
+  $("btn-grid").classList.toggle("hidden", hideBenchCtls);
+  $("btn-spec-settings").classList.toggle("hidden", false);
+  if ($("flip-ctls")) $("flip-ctls").classList.toggle("hidden", mode !== "flipbook");
+  if (state.engine) state.engine.setLoop(mode === "flipbook" && flip.loop);
   if (mode === "stft") {
     schedulePcmAnalysis(10);
   }
@@ -2384,10 +2688,57 @@ function bindHeroInteractions() {
 
 function bind() {
   $("btn-open").onclick = () => fileInput.click();
+  if ($("btn-text-card")) {
+    $("btn-text-card").onclick = () => {
+      loadDefaultTextCard();
+      if (kbBench) kbBench.setCollapsed(false);
+      document.body.classList.remove("kb-collapsed");
+    };
+  }
+  window.addEventListener("paste", (e) => {
+    const active = document.activeElement;
+    if (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA")) return;
+    const dt = e.clipboardData;
+    if (!dt) return;
+    const items = Array.from(dt.items || []);
+    const imgItem = items.find((it) => it.type && it.type.startsWith("image/"));
+    if (imgItem) {
+      const blob = imgItem.getAsFile();
+      if (blob) {
+        e.preventDefault();
+        handlePastedBlob(blob, `screenshot_${Date.now() % 10000}.png`);
+      }
+    }
+  });
   $("btn-demo").onclick = () => {
-    applyProfileDefaults("musical-log", { silent: true });
-    loadDemo(12);
+    loadDemo(24, { videoMode: true });
   };
+  document.querySelectorAll("[data-fmode]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      flip.mode = btn.dataset.fmode;
+      document.querySelectorAll("[data-fmode]").forEach((b) => b.classList.toggle("on", b === btn));
+    });
+  });
+  document.querySelectorAll("[data-fps]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const fps = Number(btn.dataset.fps) || 8;
+      document.querySelectorAll("[data-fps]").forEach((b) => b.classList.toggle("on", b === btn));
+      if (fps === 4) { state.slotDur = 0.25; state.speed = 1; }
+      else if (fps === 8) { state.slotDur = 0.125; state.speed = 1; }
+      else if (fps === 12) { state.slotDur = 0.125; state.speed = 1.5; }
+      syncControlsFromState();
+      clearFlipCaches();
+      scheduleRebuild(0);
+    });
+  });
+  if ($("btn-flip-loop")) {
+    $("btn-flip-loop").onclick = () => {
+      flip.loop = !flip.loop;
+      $("btn-flip-loop").classList.toggle("on", flip.loop);
+      $("btn-flip-loop").setAttribute("aria-pressed", String(flip.loop));
+      if (state.engine) state.engine.setLoop(state.stageView === "flipbook" && flip.loop);
+    };
+  }
   $("btn-tuning-fork").onclick = () => loadTuningFork();
   $("btn-bitwave").onclick = () => {
     const raw = window.prompt(
@@ -2419,7 +2770,7 @@ function bind() {
 
   $("btn-play").onclick = togglePlay;
   $("btn-rewind").onclick = () => { stopAuditionBus(); state.engine.seek(0); state.playing = false; state.engine.pause(); renderScore(); updateTransport(); publishState(); };
-  $("btn-stop").onclick = () => { stopAuditionBus(); state.engine.stop(); state.playing = false; renderScore(); updateTransport(); publishState(); };
+  $("btn-stop").onclick = () => { stopAuditionBus(); if (kbBench) kbBench.releaseAll(); state.engine.stop(); state.playing = false; renderScore(); updateTransport(); publishState(); };
   $("btn-cal").onclick = runCalibration;
 
   $("seek").onclick = (e) => {
@@ -2434,6 +2785,7 @@ function bind() {
   $("tab-spec").onclick = () => setStageViewMode("spectrogram");
   $("tab-stft").onclick = () => setStageViewMode("stft");
   $("tab-flip").onclick = () => setStageViewMode("flipbook");
+  if ($("tab-live")) $("tab-live").onclick = () => setStageViewMode("live");
 
   // RX11 PCM <-> Spectrogram blend slider
   $("inp-blend").oninput = () => {
@@ -2663,7 +3015,7 @@ function bind() {
 
   function openPopOutBench() {
     const base = `${location.origin}${location.pathname}?view=bench${location.hash || ""}`;
-    window.open(base, "itwave_optical_bench", "width=1360,height=820");
+    window.open(base, "allwave_optical_bench", "width=1360,height=820");
   }
 
   function setDrawerOpen(on) {
@@ -2779,7 +3131,7 @@ function bind() {
     const fLo = 20, fHi = 20000;
     const xForHz = (hz) => ((Math.log(Math.max(fLo, Math.min(fHi, hz))) - Math.log(fLo)) / (Math.log(fHi) - Math.log(fLo))) * W;
 
-    // Highlight active ItWave image frequency band [fMin..fMax] in faint emerald
+    // Highlight active AllWave image frequency band [fMin..fMax] in faint emerald
     const bx0 = xForHz(state.fMinHz || 200);
     const bx1 = xForHz(Math.min(fHi, state.fMaxHz || 8000));
     g.fillStyle = "rgba(52, 222, 134, 0.09)";
@@ -3044,6 +3396,17 @@ function bind() {
       requestAnimationFrame(() => { sizeHero(); renderOverviewMinimap(); renderTrackWaves(); if (oscRack && !collapsed) oscRack.renderAll(); });
     };
   }
+  const toggleKbDock = () => {
+    const collapsed = document.body.classList.toggle("kb-collapsed");
+    if (kbBench) kbBench.setCollapsed(collapsed);
+    if ($("btn-toggle-kb")) {
+      $("btn-toggle-kb").textContent = collapsed ? "Keys ▴" : "Keys ▾";
+      $("btn-toggle-kb").setAttribute("aria-pressed", String(!collapsed));
+    }
+    requestAnimationFrame(() => { sizeHero(); renderOverviewMinimap(); renderTrackWaves(); });
+  };
+  if ($("btn-toggle-kb")) $("btn-toggle-kb").onclick = toggleKbDock;
+  if ($("btn-toggle-kb-bench")) $("btn-toggle-kb-bench").onclick = toggleKbDock;
 
   // Speed segmented pills (synced with #sel-speed)
   document.querySelectorAll(".spd-btn[data-spd]").forEach((btn) => {
@@ -3249,7 +3612,7 @@ function syncControlsFromState() {
   document.querySelectorAll(".prof-chip[data-prof]").forEach((btn) => {
     btn.classList.toggle("on", btn.dataset.prof === state.profile);
   });
-  $("inp-cols").value = String(Math.min(64, Math.max(8, state.cols)));
+  $("inp-cols").value = String(Math.min(256, Math.max(8, state.cols)));
   $("lbl-cols").textContent = String(state.cols);
   const idx = SLOT_STEPS.indexOf(state.slotDur);
   $("inp-slot").value = String(idx >= 0 ? idx : 2);
@@ -3285,7 +3648,7 @@ function applyLink(url) {
   state.pilots = s.pilots;
   state.speed = s.speed;
   state.rows = s.rows;
-  state.cols = Math.min(64, Math.max(8, s.cols));
+  state.cols = Math.min(256, Math.max(8, s.cols));
   state.slotDur = snapSlotDur(s.slotDur);
   syncControlsFromState();
   if (s.source === "tuning-fork") loadTuningFork({ keepSettings: true });
@@ -3321,7 +3684,7 @@ function applyState(patch) {
 
   if (p.rows !== undefined && norm.state.rows !== state.rows) { state.rows = norm.state.rows; changed = true; }
   if (p.cols !== undefined) {
-    const c = Math.max(8, Math.min(64, norm.state.cols));
+    const c = Math.max(8, Math.min(256, norm.state.cols));
     if (c !== state.cols) { state.cols = c; changed = true; }
   }
   if (p.slotDur !== undefined) {
@@ -3483,6 +3846,7 @@ function installBridge() {
 async function boot() {
   // Mount Infinite Compassion Triad & Surface Navigation
   mountSuiteNav($("suite-nav-mount"), { activeSurface: "studio", showSurfaceTabs: true, collapseMd: true });
+  initPwa();
 
   // Mount Serum 2 x BitWave 4-Oscillator 3D Isometric Wavetable Rack
   const rackHost = $("studio-osc-rack");
@@ -3516,6 +3880,44 @@ async function boot() {
     });
   }
 
+  // Mount Playable Tactile Piano Keyboard + Live Scrolling Waterfall Bench
+  const kbHost = $("studio-kb-dock");
+  if (kbHost) {
+    kbBench = createKeyboardBench(kbHost, {
+      onNoteOn({ midi, rootMidi, glideMs, legato, slotLock }) {
+        if (!state.engine || !state.timeline) return;
+        if (state.stageView !== "live") setStageViewMode("live");
+        const preSlots = state.preamble ? 1 : 0;
+        const slotIndex = slotLock
+          ? Math.max(0, Math.min(state.planes.length - 1, state.selected + preSlots))
+          : -1;
+        state.engine.noteOn(midi, {
+          rootMidi,
+          glideMs,
+          legato,
+          loop: true,
+          slotIndex,
+        });
+        state.playing = true;
+        updateTransport();
+      },
+      onNoteOff() {
+        if (!state.engine) return;
+        state.engine.noteOff({ releaseMs: 35 });
+      },
+      onSlotLockChange(locked) {
+        if (!state.engine) return;
+        const preSlots = state.preamble ? 1 : 0;
+        state.engine.setLiveSlot(locked ? state.selected + preSlots : -1);
+      },
+      onTextCard({ title, rgba, w, h }) {
+        const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 20) || "text_card";
+        loadPlayableVisualSlot(`${slug}.png`, rgba, w, h, { replaceDemo: true });
+      },
+      onPasteClick: pasteFromClipboardApi,
+    });
+  }
+
   bind();
   // Support ?view=bench for Pop-Out Dual-Monitor Fullscreen Optical Bench
   if (new URLSearchParams(location.search).get("view") === "bench" && window.__STUDIO_UI) {
@@ -3534,6 +3936,7 @@ async function boot() {
     $("latency").textContent = `baseLatency ${(state.engine.ctx.baseLatency * 1000).toFixed(1)} ms`;
     state.engine.on("state", () => updateTransport());
     state.engine.on("ended", () => { state.playing = false; renderScore(); updateTransport(); publishState(); });
+    state.engine.on("noteEnded", () => { state.playing = false; updateTransport(); });
     state.engine.on("stretched", ({ speed }) => {
       state.speed = speed;
       state.colIntervalMs = ((state.slotDur / state.speed) / state.cols) * 1000;
@@ -3577,6 +3980,8 @@ async function boot() {
     toggleAuditionBus,
     renderStftNow,
     resetViewZoom,
+    kbBench,
+    loadDefaultTextCard,
   };
 }
 

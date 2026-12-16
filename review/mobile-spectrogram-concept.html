@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AllWave — Mobile Spectrogram Concept (Mic / Demo / Receiver)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#05080d; --bg-deep:#03060a; --panel:#090e15;
+    --line:rgba(164,198,214,.10); --line-2:rgba(164,198,214,.18);
+    --text:#dce6f2; --strong:#f2f7fc; --muted:#8495aa; --muted-soft:#5d6f85;
+    --green:#34de86; --green-soft:#6ef2b0; --green-dim:rgba(52,222,134,.13); --green-line:rgba(52,222,134,.38);
+    --cyan:#42d4eb; --cyan-soft:#8ee8f7; --cyan-dim:rgba(66,212,235,.13);
+    --amber:#f5a623; --amber-soft:#ffd07a;
+    --rose:#f2647d; --violet:#9d74f7;
+    --sans:"Plus Jakarta Sans",system-ui,sans-serif;
+    --display:"Space Grotesk","Plus Jakarta Sans",sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    width:1600px; padding:34px 40px 26px; color:var(--text);
+    font-family:var(--sans);
+    background:
+      radial-gradient(ellipse 62% 42% at 48% 0%, rgba(20,128,108,.12), transparent 70%),
+      linear-gradient(180deg,#04070b,#03060a);
+  }
+  .head{display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:26px}
+  .eyebrow{font:9px/1 var(--mono); letter-spacing:.22em; color:var(--green-soft); text-transform:uppercase; margin-bottom:9px}
+  h1{font-family:var(--display); font-size:27px; font-weight:600; letter-spacing:-.025em; color:var(--strong)}
+  h1 span{color:var(--muted); font-weight:500}
+  .sub{max-width:470px; text-align:right; font-size:12px; line-height:1.65; color:var(--muted)}
+  .sub b{color:var(--text); font-weight:600}
+
+  .board{display:flex; gap:40px; justify-content:center}
+  .col{width:412px}
+  .lab{display:flex; align-items:baseline; gap:8px; margin-bottom:10px}
+  .lab .n{font:10px/1 var(--mono); color:var(--green); letter-spacing:.1em}
+  .lab .t{font-family:var(--display); font-size:13px; font-weight:600; color:var(--strong); letter-spacing:.02em}
+  .lab .d{margin-left:auto; font-size:10px; color:var(--muted-soft)}
+
+  .phone{
+    position:relative; width:412px; height:880px; overflow:hidden;
+    display:flex; flex-direction:column;
+    background:var(--bg); border:1px solid rgba(164,198,214,.15); border-radius:26px;
+    box-shadow:0 34px 80px -34px rgba(0,0,0,.95), inset 0 0 0 1px rgba(255,255,255,.02);
+  }
+  .status{flex:0 0 26px; display:flex; align-items:center; justify-content:space-between;
+    padding:0 18px; font:8.5px/1 var(--mono); color:var(--muted); letter-spacing:.06em}
+  .hdr{flex:0 0 46px; display:flex; align-items:center; gap:8px; padding:0 12px;
+    border-bottom:1px solid var(--line); background:rgba(6,10,15,.92); position:relative; z-index:6}
+  .brand{display:flex; align-items:center; gap:6px; flex:none}
+  .brand svg{width:22px;height:10px}
+  .brand b{font-family:var(--display); font-size:12.5px; letter-spacing:-.02em; color:var(--strong)}
+  .mode{font:8px/1 var(--mono); letter-spacing:.14em; color:var(--green-soft);
+    border:1px solid var(--green-line); background:var(--green-dim); border-radius:5px; padding:5px 6px}
+  .tc{margin-left:auto; font:9.5px/1 var(--mono); color:var(--strong);
+    padding:5px 7px; border:1px solid var(--line); border-radius:6px; background:rgba(5,8,13,.85); white-space:nowrap}
+  .tc i{color:var(--muted-soft); font-style:normal; margin:0 4px}
+  .ic{width:26px;height:26px;flex:none;display:grid;place-items:center;
+    border:1px solid var(--line);border-radius:6px;color:var(--muted);background:rgba(12,19,28,.6);font:12px/1 var(--mono)}
+
+  .stage{position:relative; flex:1 1 auto; min-height:0; overflow:hidden; background:#02040a}
+  .field{position:absolute; inset:0; background-size:cover; background-position:center; filter:saturate(1.02)}
+  .shade{position:absolute; inset:0; background:
+    linear-gradient(180deg, rgba(3,6,10,.72), transparent 12%, transparent 78%, rgba(3,6,10,.9))}
+  .chips{position:absolute; top:10px; left:12px; right:12px; display:flex; gap:5px; align-items:center; flex-wrap:nowrap}
+  .chip{font:8.5px/1 var(--mono); color:var(--muted); background:rgba(5,8,13,.80);
+    border:1px solid var(--line); border-radius:99px; padding:5px 7px; backdrop-filter:blur(6px); white-space:nowrap}
+  .chip.g{color:var(--green-soft); border-color:var(--green-line)}
+  .chip.c{color:var(--cyan-soft); border-color:rgba(66,212,235,.4)}
+  .chip.a{color:var(--amber-soft); border-color:rgba(245,166,35,.45)}
+  .chip.r{margin-left:auto; color:var(--text); border-color:var(--line-2)}
+
+  .axis{position:absolute; top:44px; bottom:44px; right:7px; display:flex; flex-direction:column;
+    justify-content:space-between; align-items:flex-end; font:8px/1 var(--mono); color:rgba(214,230,242,.65);
+    text-shadow:0 0 6px rgba(0,0,0,.9); pointer-events:none}
+  .axis.left{right:auto; left:7px; align-items:flex-start; color:rgba(214,230,242,.5)}
+  .ghz{position:absolute; left:0; right:0; border-top:1px solid rgba(164,198,214,.08); pointer-events:none}
+
+  .playhead{position:absolute; top:0; bottom:0; left:50%; width:1px;
+    background:rgba(110,242,176,.85); box-shadow:0 0 10px rgba(52,222,134,.5)}
+  .playhead::before{content:''; position:absolute; top:34px; left:-3px; width:7px; height:7px;
+    border-radius:50%; background:var(--green)}
+
+  .bottom{position:absolute; left:12px; right:12px; bottom:10px; display:flex; align-items:flex-end;
+    justify-content:space-between; font:8.5px/1.5 var(--mono); color:var(--muted)}
+  .bottom b{color:var(--strong); font-weight:500; font-size:9.5px}
+
+  .ticks{position:absolute; inset:44px 0 44px 0; pointer-events:none}
+  .ticks i{position:absolute; top:0; bottom:0; width:0; border-left:1px dashed rgba(66,212,235,.32)}
+  .ticks i.on{border-left-color:rgba(110,242,176,.75); box-shadow:0 0 8px rgba(52,222,134,.35)}
+
+  .syncline{position:absolute; left:0; right:0; top:58%; height:0; border-top:1px dotted rgba(245,166,35,.55); pointer-events:none}
+  .syncline::before{content:'1 kHz FRAME TICK'; position:absolute; right:6px; top:-11px;
+    font:7px/1 var(--mono); letter-spacing:.12em; color:var(--amber-soft)}
+  .tickdash{position:absolute; top:calc(58% - 1.5px); width:9px; height:3px; background:var(--amber);
+    box-shadow:0 0 7px rgba(245,166,35,.7); border-radius:1px}
+
+  .rail{flex:0 0 54px; display:flex; align-items:center; gap:4px; padding:8px 10px;
+    border-top:1px solid var(--line); background:rgba(5,8,13,.95)}
+  .rail .blk{flex:1; height:38px; border:1px solid var(--line); border-radius:5px;
+    background:linear-gradient(180deg,rgba(52,222,134,.16),rgba(52,222,134,.04)); position:relative}
+  .rail .blk.on{border-color:var(--violet); box-shadow:inset 0 0 0 1px rgba(157,116,247,.4)}
+  .rail .blk span{position:absolute; left:4px; bottom:3px; font:6.5px/1 var(--mono); color:rgba(242,247,252,.7)}
+
+  .dock{flex:0 0 62px; display:flex; align-items:center; gap:4px; padding:6px 10px 10px;
+    border-top:1px solid var(--line); background:var(--panel)}
+  .dock .d{flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
+    font:7.5px/1 var(--sans); color:var(--muted)}
+  .dock .d svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.4}
+  .dock .d.on{color:var(--green-soft)}
+  .dock .play{flex:0 0 46px; width:46px; height:38px; border-radius:9px; background:var(--green-dim);
+    border:1px solid var(--green-line); color:var(--green-soft); display:grid; place-items:center;
+    box-shadow:0 0 22px -8px var(--green)}
+  .dock .play svg{width:16px;height:16px;fill:currentColor;stroke:none}
+
+  .lockbar{flex:0 0 42px; display:flex; align-items:center; gap:7px; padding:0 12px;
+    border-top:1px solid rgba(52,222,134,.25); background:rgba(15,42,31,.55);
+    font:8.5px/1 var(--mono); color:var(--green-soft)}
+  .lockbar .dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+  .lockbar b{margin-left:auto; color:var(--text); font-weight:500}
+
+  .ghostbox{position:absolute; top:46px; bottom:46px; border:1px solid rgba(66,212,235,.22);
+    background:rgba(66,212,235,.03); pointer-events:none}
+  .ghostbox span{position:absolute; top:-13px; left:4px; font:6.5px/1 var(--mono); color:rgba(142,232,247,.65); letter-spacing:.1em}
+
+  .foot{display:flex; align-items:center; gap:18px; margin-top:28px; padding-top:16px;
+    border-top:1px solid var(--line); font-size:11px; color:var(--muted)}
+  .foot b{color:var(--text); font-weight:500}
+  .foot .sp{flex:1}
+  .foot code{font:9px/1 var(--mono); color:var(--green-soft)}
+  .note{font:9px/1 var(--mono); color:var(--muted-soft); letter-spacing:.08em}
+</style>
+</head>
+<body>
+  <div class="head">
+    <div>
+      <div class="eyebrow">AllWave · Mobile Spectrogram · Concept</div>
+      <h1>One canvas, three clocks <span>— room, audio, frame-sync</span></h1>
+    </div>
+    <div class="sub">The MVP is one clean spectrogram with a <b>source</b>, not two products. Mic scrolls on the room clock; the Demo scrolls on the audio clock; the Receiver locks its column clock to a <b>frame-sync pilot</b>. Same field, same projection, different <b>t1</b>.</div>
+  </div>
+
+  <div class="board">
+    <!-- MIC -->
+    <div class="col">
+      <div class="lab"><span class="n">01</span><span class="t">MIC</span><span class="d">ships now · linear</span></div>
+      <div class="phone">
+        <div class="status"><span>6:18</span><span>▮▮ 100</span></div>
+        <div class="hdr">
+          <div class="brand"><svg viewBox="0 0 32 14" fill="none"><path d="M1.5 7C3.8 7 4.4 2.2 6.8 2.2C9.2 2.2 9.8 11.8 12.2 11.8C14.6 11.8 15.3 3.2 17.7 3.2C20.1 3.2 20.9 10.6 23.3 10.6C25.5 10.6 26.6 7 30.5 7" stroke="#34de86" stroke-width="1.8" stroke-linecap="round"/></svg><b>AllWave</b></div>
+          <span class="mode">MIC</span>
+          <span class="tc">00:08.4<i>|</i>linear</span>
+          <span class="ic">⋯</span>
+        </div>
+        <div class="stage">
+          <div class="field" style="background-image:url('./concept/mic-field.png'); filter:saturate(.92) brightness(.9)"></div>
+          <div class="shade"></div>
+          <div class="axis"><span>3k</span><span>2k</span><span>1k</span><span>500</span><span>80</span></div>
+          <div class="ghz" style="top:20%"></div><div class="ghz" style="top:40%"></div><div class="ghz" style="top:60%"></div><div class="ghz" style="top:80%"></div>
+          <div class="playhead" style="left:88%"></div>
+          <div class="chips"><span class="chip g">● mic on</span><span class="chip">linear</span><span class="chip r">8.0 s · 60 col/s</span></div>
+          <div class="bottom"><span><b>80 Hz – 3 kHz</b><br>tap freeze · pinch time</span><span>room clock<br>−62 dBFS</span></div>
+        </div>
+        <div class="dock">
+          <div class="d"><svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h8"/></svg>Source</div>
+          <div class="play"><svg viewBox="0 0 16 16"><rect x="4.5" y="4" width="7" height="8" rx="1"/></svg></div>
+          <div class="d"><svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M2.5 9.5l3-3 3 3 2-2 3 3"/></svg>Bench</div>
+          <div class="d"><svg viewBox="0 0 16 16"><path d="M8 2v8M5 7l3 3 3-3M3 13h10"/></svg>Export</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEMO -->
+    <div class="col">
+      <div class="lab"><span class="n">02</span><span class="t">DEMO</span><span class="d">primitive MVP · audio clock</span></div>
+      <div class="phone">
+        <div class="status"><span>6:18</span><span>▮▮ 100</span></div>
+        <div class="hdr">
+          <div class="brand"><svg viewBox="0 0 32 14" fill="none"><path d="M1.5 7C3.8 7 4.4 2.2 6.8 2.2C9.2 2.2 9.8 11.8 12.2 11.8C14.6 11.8 15.3 3.2 17.7 3.2C20.1 3.2 20.9 10.6 23.3 10.6C25.5 10.6 26.6 7 30.5 7" stroke="#34de86" stroke-width="1.8" stroke-linecap="round"/></svg><b>AllWave</b></div>
+          <span class="mode">DEMO</span>
+          <span class="tc">00:02.15<i>/</i>06.00</span>
+          <span class="ic">⋯</span>
+        </div>
+        <div class="stage">
+          <div class="field" style="background-image:url('./concept/demo-field.png')"></div>
+          <div class="shade"></div>
+          <div class="axis"><span>16.7k</span><span>7.5k</span><span>3k</span><span>1.5k</span><span>750</span><span>300</span><span>80</span><span>20</span></div>
+          <div class="ticks">
+            <i style="left:0"></i><i style="left:8.33%"></i><i style="left:16.66%"></i><i style="left:25%"></i>
+            <i class="on" style="left:33.33%"></i><i style="left:41.66%"></i><i style="left:50%"></i>
+            <i style="left:58.33%"></i><i style="left:66.66%"></i><i style="left:75%"></i>
+            <i style="left:83.33%"></i><i style="left:91.66%"></i>
+          </div>
+          <div class="playhead" style="left:33.3%"></div>
+          <div class="chips"><span class="chip g">▶ Plasma Showreel</span><span class="chip">12 frames · 0.50 s</span><span class="chip r">FRAME 06/12</span></div>
+          <div class="bottom"><span><b>frame 6 · 2.50 s</b><br>audio clock · 24 cols/s</span><span>frame sync<br>2.00 Hz</span></div>
+        </div>
+        <div class="rail">
+          <div class="blk"><span>01</span></div><div class="blk"><span>02</span></div><div class="blk"><span>03</span></div>
+          <div class="blk"><span>04</span></div><div class="blk"><span>05</span></div><div class="blk on"><span>06</span></div>
+          <div class="blk"><span>07</span></div><div class="blk"><span>08</span></div><div class="blk"><span>09</span></div>
+          <div class="blk"><span>10</span></div><div class="blk"><span>11</span></div><div class="blk"><span>12</span></div>
+        </div>
+        <div class="dock">
+          <div class="d"><svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h8"/></svg>Source</div>
+          <div class="play"><svg viewBox="0 0 16 16"><path d="M5 3.5l8 4.5-8 4.5z"/></svg></div>
+          <div class="d"><svg viewBox="0 0 16 16"><path d="M4 3v10M9 3v10M3 8a6 6 0 0 1 1.8-4.2M13 8a6 6 0 0 0-1.8-4.2"/></svg>Loop</div>
+          <div class="d"><svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M2.5 9.5l3-3 3 3 2-2 3 3"/></svg>Bench</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECEIVER -->
+    <div class="col">
+      <div class="lab"><span class="n">03</span><span class="t">RECEIVER</span><span class="d">note · frame-sync lock</span></div>
+      <div class="phone">
+        <div class="status"><span>6:18</span><span>▮▮ 100</span></div>
+        <div class="hdr">
+          <div class="brand"><svg viewBox="0 0 32 14" fill="none"><path d="M1.5 7C3.8 7 4.4 2.2 6.8 2.2C9.2 2.2 9.8 11.8 12.2 11.8C14.6 11.8 15.3 3.2 17.7 3.2C20.1 3.2 20.9 10.6 23.3 10.6C25.5 10.6 26.6 7 30.5 7" stroke="#34de86" stroke-width="1.8" stroke-linecap="round"/></svg><b>AllWave</b></div>
+          <span class="mode" style="color:var(--cyan-soft);border-color:rgba(66,212,235,.45);background:var(--cyan-dim)">RX</span>
+          <span class="tc">LOCK<i>·</i>2.00 Hz</span>
+          <span class="ic">⋯</span>
+        </div>
+        <div class="stage">
+          <div class="field" style="background-image:url('./concept/demo-field.png'); filter:brightness(.55) saturate(.8)"></div>
+          <div class="shade"></div>
+          <div class="axis"><span>16.7k</span><span>7.5k</span><span>3k</span><span>1.5k</span><span>750</span><span>300</span><span>80</span><span>20</span></div>
+          <div class="ghostbox" style="left:0; width:33.3%"><span>FRAME 05 · LOST</span></div>
+          <div class="ghostbox" style="left:33.3%; width:33.3%; border-color:rgba(52,222,134,.4); background:rgba(52,222,134,.04)"><span style="color:var(--green-soft)">FRAME 06 · LOCKED</span></div>
+          <div class="ticks">
+            <i style="left:0"></i><i style="left:33.33%"></i><i style="left:66.66%"></i><i style="left:99.9%"></i>
+          </div>
+          <div class="syncline"></div>
+          <div class="tickdash" style="left:7%"></div><div class="tickdash" style="left:26%"></div>
+          <div class="tickdash" style="left:45%"></div><div class="tickdash" style="left:64%"></div>
+          <div class="tickdash" style="left:83%"></div>
+          <div class="playhead" style="left:66%"></div>
+          <div class="chips"><span class="chip c">● listening</span><span class="chip g">lock 2.00 Hz</span><span class="chip a">drift +0.2%</span></div>
+          <div class="bottom"><span><b>1 kHz pilot · phase 4 ms</b><br>period measured over 8 frames</span><span>frame grid<br>snapped</span></div>
+        </div>
+        <div class="lockbar"><span class="dot"></span><span>FRAME LOCK</span><span>2.00 Hz</span><b>−0.2% · stable</b></div>
+        <div class="dock">
+          <div class="d"><svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h8"/></svg>Source</div>
+          <div class="play" style="background:var(--cyan-dim);border-color:rgba(66,212,235,.45);color:var(--cyan-soft);box-shadow:0 0 22px -8px var(--cyan)"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2"/></svg></div>
+          <div class="d on"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.8"/></svg>Lock</div>
+          <div class="d"><svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M2.5 9.5l3-3 3 3 2-2 3 3"/></svg>Bench</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span><b>One field.</b> <code>SpectrogramField.project({t0,t1})</code></span>
+    <span><b>t1</b> = <code>liveNow()</code> · <code>engine.position</code> · <code>phase-locked frame clock</code></span>
+    <span class="sp"></span>
+    <span class="note">CONCEPT · NOT IMPLEMENTED · 2026-12-09</span>
+  </div>
+</body>
+</html>

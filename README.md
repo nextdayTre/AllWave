@@ -1,19 +1,19 @@
-# ItWave — Spectral Studio (*The Infinite Compassion*)
+# AllWave — Spectral Studio (*The Infinite Compassion*)
 
 **Images, live video, and discrete registers as deterministic audio whose spectrum *is* the visual.**
 100% browser-native `AudioWorklet` additive synthesis (zero external audio server required), paired with a Two-View DAW & Optical Bench, a 4-Oscillator 3D Isometric Wavetable Rack, live Webcam/Screen Klein $V_4$ synthesis, Pre-Flight Codec/Dither Mastering, mobile air-gap mic/source tools, and an 8-tool Agent CLI & MCP stdio interface.
 
 ---
 
-## Suite Triage — *The Infinite Compassion* (Ramanujan Chime ⇌ BitWave ⇌ ItWave)
+## Suite Triage — *The Infinite Compassion* (Ramanujan Chime ⇌ BitWave ⇌ AllWave)
 
 Part of the unified **3D ⇌ 1D ⇌ 2D/4D** Fourier architecture ($\mathcal{S}_d(N) = A_d \cdot (\cos\theta_N, \sin\theta_N)$):
 
 | Tool | Dimension & Role | Primary Surface | Bridge Status | Deep Reference |
 |---|---|---|---|---|
-| **The Ramanujan Chime** | **3D** continuous hollow-sphere vessel & Morlet generator (`λ, κ` collapse; Preset `#15` $z=0$ ItWave slice) | WebGL vessel + harmonic engine | **Live ⇌ BitWave & ItWave** (`chime-triad/1`, `stpg-vec/1`, Slot-0 L2 WAV/MP3) | `Ramanujan Sphere/docs/VESSEL-CALCULUS.md` · `TRIAD-COMPRESSION-BRIDGE.md` |
-| **BitWave** | **1D** discrete Base-16 × 4-bit phase-ring register, binary lane algebra & frame recorder (intentionally FFT-free) | `bitwave-v2.html` + CLI / MCP | **Live ⇌ Chime & ItWave** (`BroadcastChannel('bitwave-feed')`, `.bitwave.json`) | `BitWave/docs/BITWAVE-ECOSYSTEM-MAP.md` · `BitWave/docs/BITWAVE-SEED-CALCULUS.md` |
-| **ItWave** | **2D/4D** configurable linear/log spectrogram DAW, continuous ISTFT synthesizer, live webcam/screen Klein $V_4$ synth & physical acoustic/radio carrier | `studio/` UI + CLI + `#stpg=` + MCP | **Live ⇌ Chime & BitWave** (`chime-triad/1`, `stpg-vec/1`, `itwave-slice/1`, Slot-0 L2) | [`docs/FOURIER-SPEC.md`](docs/FOURIER-SPEC.md) · [`docs/SUITE-CAUSALITY.md`](docs/SUITE-CAUSALITY.md) |
+| **The Ramanujan Chime** | **3D** continuous hollow-sphere vessel & Morlet generator (`λ, κ` collapse; Preset `#15` $z=0$ AllWave slice) | WebGL vessel + harmonic engine | **Live ⇌ BitWave & AllWave** (`chime-triad/1`, `stpg-vec/1`, Slot-0 L2 WAV/MP3) | `Ramanujan Sphere/docs/VESSEL-CALCULUS.md` · `TRIAD-COMPRESSION-BRIDGE.md` |
+| **BitWave** | **1D** discrete Base-16 × 4-bit phase-ring register, binary lane algebra & frame recorder (intentionally FFT-free) | `bitwave-v2.html` + CLI / MCP | **Live ⇌ Chime & AllWave** (`BroadcastChannel('bitwave-feed')`, `.bitwave.json`) | `BitWave/docs/BITWAVE-ECOSYSTEM-MAP.md` · `BitWave/docs/BITWAVE-SEED-CALCULUS.md` |
+| **AllWave** | **2D/4D** configurable linear/log spectrogram DAW, continuous ISTFT synthesizer, live webcam/screen Klein $V_4$ synth & physical acoustic/radio carrier | `studio/` UI + CLI + `#stpg=` + MCP | **Live ⇌ Chime & BitWave** (`chime-triad/1`, `stpg-vec/1`, `itwave-slice/1`, Slot-0 L2) | [`docs/FOURIER-SPEC.md`](docs/FOURIER-SPEC.md) · [`docs/SUITE-CAUSALITY.md`](docs/SUITE-CAUSALITY.md) |
 
 ---
 
@@ -63,14 +63,14 @@ npm run verify:bridge  # 24 Studio bridge & #stpg= deeplink checks (requires `np
 ## Folder Map
 
 ```text
-itwave/
+allwave/
 ├── studio/             # Unified 5-surface obsidian UI (index, synth, live, source, consensus + osc-rack & suite-nav)
 ├── src/
 │   ├── engine/         # Pure DSP: additive-core, worklet-engine, adaptive-adsr, mastering, stft, spectrofield, tracks, consensus
 │   └── agent/          # 8-tool registry, triad parser, timeline builder, deeplink codec, PNG/MP3 helpers
 ├── scripts/            # agent-cli.mjs, mcp-server.mjs, gen-agent-artifacts.mjs, phone-loop.mjs
 ├── agent/              # Generated manifest.json + canonical per-tool example envelopes
-├── docs/               # FOURIER-SPEC, SUITE-CAUSALITY, AGENT-INTERFACE, ACOUSTIC-CONSENSUS, MOBILE-RECON
+├── docs/               # FOURIER-SPEC, SUITE-CAUSALITY, AGENT-INTERFACE, ACOUSTIC-CONSENSUS, aql_v2_concept_engineering_framework, MOBILE-RECON
 ├── review/             # Dev server + headless Chrome verification harnesses
 ├── js/                 # Legacy DSP, glyph_grid showreels, vendored lamejs & MP3 cartridge helpers
 └── index.html          # Legacy Resolve-style Fragment Audio Server (fas.exe) frontend (preserved for reference)

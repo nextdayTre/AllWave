@@ -177,6 +177,7 @@ export class SpectrogramField {
     lowDb = FIELD_DEFAULTS.lowDb,
     highDb = FIELD_DEFAULTS.highDb,
     gateDb = FIELD_DEFAULTS.gateDb,
+    interpTime = false,
   } = {}) {
     const width = Math.max(1, Math.floor(outW));
     const height = Math.max(1, Math.floor(outH));
@@ -205,6 +206,23 @@ export class SpectrogramField {
         // tone. Only columns before any data at all stay silent.
         let c0 = lo, c1 = hi;
         if (c1 <= c0) {
+          if (interpTime && lo > 0 && lo < this._count) {
+            const tm = 0.5 * (ta + tb);
+            const tPrev = this._timeAt(lo - 1);
+            const tNext = this._timeAt(lo);
+            const spanT = tNext - tPrev;
+            const alpha = spanT > 1e-9 ? Math.max(0, Math.min(1, (tm - tPrev) / spanT)) : 0;
+            const colA = this._cols[(this._start + lo - 1) % this.capacity];
+            const colB = this._cols[(this._start + lo) % this.capacity];
+            filled++;
+            for (let y = 0; y < rows; y++) {
+              const va = colA[y], vb = colB[y];
+              db[y * width + x] = (va <= DB_FLOOR + 1 || vb <= DB_FLOOR + 1)
+                ? Math.max(va, vb)
+                : va + (vb - va) * alpha;
+            }
+            continue;
+          }
           if (lo > 0) { c0 = lo - 1; c1 = lo; }
           else { c0 = 0; c1 = 1; }
         }
@@ -260,7 +278,7 @@ export class SpectrogramField {
   }
 
   /** Colour a projection. Display knobs only — no analysis is repeated. */
-  toRgba(projection, { colormap = "itwave_emerald", gamma = 1, gate = 0 } = {}) {
+  toRgba(projection, { colormap = "allwave_emerald", gamma = 1, gate = 0 } = {}) {
     return buildRgba(projection.norm, projection.width, projection.height,
       { colormap, gamma, gate });
   }
@@ -292,6 +310,91 @@ export function binsToColumn(binDb, {
   return col;
 }
 
+/**
+ * Dual-Resolution Multi-FFT column blender (Constant-Q / Spectrolite-grade feel):
+ *   • Low/mid frequencies (< crossLoHz): sampled from high-res 8192-pt FFT (5.8 Hz/bin)
+ *     using Catmull-Rom cubic bin interpolation so bass/vocal fundamentals are silky smooth.
+ *   • High frequencies (> crossHiHz): sampled from fast 1024-pt FFT (21 ms window)
+ *     so transients, sibilance, and clicks draw razor-thin vertical filaments.
+ *   • Smooth raised-cosine crossfade between crossLoHz and crossHiHz.
+ */
+export function blendMultiResBinsToColumn(loBinDb, hiBinDb, {
+  sr = 48000,
+  rows = 512,
+  fMinHz = 30,
+  fMaxHz = 20000,
+  freqScale = "log",
+  crossLoHz = 700,
+  crossHiHz = 2200,
+  floor = DB_FLOOR,
+} = {}) {
+  const nyq = sr * 0.5;
+  const nLo = loBinDb.length;
+  const nHi = hiBinDb ? hiBinDb.length : 0;
+  const col = new Float32Array(rows);
+
+  const sampleCubic = (arr, n, bf) => {
+    const b1 = Math.max(0, Math.min(n - 1, Math.floor(bf)));
+    const b0 = Math.max(0, b1 - 1);
+    const b2 = Math.min(n - 1, b1 + 1);
+    const b3 = Math.min(n - 1, b1 + 2);
+    const t = bf - b1;
+    const v0 = Number.isFinite(arr[b0]) ? arr[b0] : floor;
+    const v1 = Number.isFinite(arr[b1]) ? arr[b1] : floor;
+    const v2 = Number.isFinite(arr[b2]) ? arr[b2] : floor;
+    const v3 = Number.isFinite(arr[b3]) ? arr[b3] : floor;
+    // Smooth Catmull-Rom interpolation clamped against overshoot artifacts
+    const a0 = -0.5 * v0 + 1.5 * v1 - 1.5 * v2 + 0.5 * v3;
+    const a1 = v0 - 2.5 * v1 + 2.0 * v2 - 0.5 * v3;
+    const a2 = -0.5 * v0 + 0.5 * v2;
+    const v = ((a0 * t + a1) * t + a2) * t + v1;
+    const lo = Math.min(v1, v2) - 2;
+    const hi = Math.max(v1, v2) + 2;
+    return v < lo ? lo : (v > hi ? hi : v);
+  };
+
+  const sampleSpan = (arr, n, hzCenter, hzLo, hzHi) => {
+    const bf0 = Math.max(0, Math.min(n - 1, (hzLo / nyq) * (n - 1)));
+    const bf1 = Math.max(bf0, Math.min(n - 1, (hzHi / nyq) * (n - 1)));
+    // High octaves on a log axis span multiple FFT bins per row: max-pool so no thin filament is dropped!
+    if (bf1 - bf0 >= 1.25) {
+      const i0 = Math.floor(bf0);
+      const i1 = Math.min(n - 1, Math.ceil(bf1));
+      let best = floor;
+      for (let i = i0; i <= i1; i++) {
+        const v = arr[i];
+        if (Number.isFinite(v) && v > best) best = v;
+      }
+      return best;
+    }
+    const bf = Math.max(0, Math.min(n - 1, (hzCenter / nyq) * (n - 1)));
+    return sampleCubic(arr, n, bf);
+  };
+
+  for (let y = 0; y < rows; y++) {
+    const u = rows > 1 ? 1 - y / (rows - 1) : 0;
+    const uLo = rows > 1 ? Math.max(0, 1 - (y + 0.5) / (rows - 1)) : 0;
+    const uHi = rows > 1 ? Math.min(1, 1 - (y - 0.5) / (rows - 1)) : 1;
+    const hz = freqAtNormY(u, fMinHz, fMaxHz, freqScale);
+    const hzLo = freqAtNormY(uLo, fMinHz, fMaxHz, freqScale);
+    const hzHi = freqAtNormY(uHi, fMinHz, fMaxHz, freqScale);
+    const vLo = sampleSpan(loBinDb, nLo, hz, hzLo, hzHi);
+    if (!nHi || hz <= crossLoHz) {
+      col[y] = vLo;
+      continue;
+    }
+    const vHi = sampleSpan(hiBinDb, nHi, hz, hzLo, hzHi);
+    if (hz >= crossHiHz) {
+      col[y] = vHi;
+    } else {
+      const s = (hz - crossLoHz) / Math.max(1, crossHiHz - crossLoHz);
+      const w = 0.5 * (1 - Math.cos(Math.PI * s));
+      col[y] = vLo * (1 - w) + vHi * w;
+    }
+  }
+  return col;
+}
+
 /** dBFS floor used when a column is entirely silent. */
 export const SILENCE_DB = DB_DEFAULTS.gateDb;
 
@@ -308,4 +411,119 @@ export function normalizeDb(db, { lowDb = -100, highDb = 0, gateDb = -120 } = {}
     out[i] = (gateDb > lowDb && v < gateDb) ? 0 : n;
   }
   return out;
+}
+
+/**
+ * Extract true local spectral peaks with quadratic (parabolic) sub-bin interpolation:
+ *   delta = 0.5 * (a - c) / (a - 2*b + c)
+ * Gives continuous sub-Hz frequency precision (eliminating discrete FFT bin blockiness)
+ * for dynamic particle / luminous-ridge spectrogram rendering.
+ */
+export function extractSpectralPeaks(binDb, {
+  sr = 48000,
+  fMinHz = 0,
+  fMaxHz = 20000,
+  minDb = -95,
+  maxPeaks = 44,
+} = {}) {
+  const nBins = binDb.length;
+  if (nBins < 3) return [];
+  const nyq = sr * 0.5;
+  const hzPerBin = nyq / (nBins - 1);
+  const bLo = Math.max(1, Math.floor(fMinHz / hzPerBin));
+  const bHi = Math.min(nBins - 2, Math.ceil(fMaxHz / hzPerBin));
+  const cands = [];
+  for (let b = bLo; b <= bHi; b++) {
+    const mid = binDb[b];
+    if (!Number.isFinite(mid) || mid < minDb) continue;
+    const prev = binDb[b - 1];
+    const next = binDb[b + 1];
+    if (mid > prev && mid >= next) {
+      const denom = prev - 2 * mid + next;
+      const delta = Math.abs(denom) > 1e-6 ? Math.max(-0.5, Math.min(0.5, 0.5 * (prev - next) / denom)) : 0;
+      const hz = (b + delta) * hzPerBin;
+      if (hz >= fMinHz && hz <= fMaxHz) {
+        cands.push({ hz, db: mid });
+      }
+    }
+  }
+  if (cands.length > maxPeaks) {
+    cands.sort((a, b) => b.db - a.db);
+    cands.length = maxPeaks;
+  }
+  return cands;
+}
+
+/**
+ * Zero-GC time-indexed ring buffer of sub-bin spectral peak particles.
+ * Anchors every particle to its canonical (t, hz, db) coordinate so scrolling,
+ * freezing, panning, and pinching project identical truth — never drifting out of sync.
+ */
+export class ParticleField {
+  constructor(capacity = 16384) {
+    this.capacity = Math.max(64, Math.floor(capacity));
+    this._t = new Float64Array(this.capacity);
+    this._hz = new Float32Array(this.capacity);
+    this._db = new Float32Array(this.capacity);
+    this._phase = new Float32Array(this.capacity);
+    this._start = 0;
+    this._count = 0;
+    this._seed = 1;
+  }
+
+  clear() {
+    this._start = 0;
+    this._count = 0;
+    return this;
+  }
+
+  get count() { return this._count; }
+
+  pushPeaks(peaks, t) {
+    if (!peaks || !peaks.length) return this;
+    const cap = this.capacity;
+    for (let i = 0; i < peaks.length; i++) {
+      const p = peaks[i];
+      const idx = (this._start + this._count) % cap;
+      this._t[idx] = t;
+      this._hz[idx] = p.hz;
+      this._db[idx] = p.db;
+      // Deterministic tiny phase seed for subtle organic shimmer without positional drift
+      this._seed = (Math.imul(this._seed, 1664525) + 1013904223) >>> 0;
+      this._phase[idx] = (this._seed & 0xffff) / 65536;
+      if (this._count < cap) this._count++;
+      else this._start = (this._start + 1) % cap;
+    }
+    return this;
+  }
+
+  _timeAt(k) {
+    return this._t[(this._start + k) % this.capacity];
+  }
+
+  _lowerBound(t) {
+    let lo = 0, hi = this._count;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (this._timeAt(mid) < t) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  }
+
+  /** Iterate particles in [t0, t1] via binary-search range bounds. */
+  forEachInWindow(t0, t1, fn) {
+    if (!this._count || t1 < t0) return 0;
+    const cap = this.capacity;
+    const lo = this._lowerBound(t0);
+    let visited = 0;
+    for (let k = lo; k < this._count; k++) {
+      const idx = (this._start + k) % cap;
+      const t = this._t[idx];
+      if (t > t1) break;
+      fn(t, this._hz[idx], this._db[idx], this._phase[idx]);
+      visited++;
+    }
+    return visited;
+  }
 }

@@ -307,7 +307,7 @@ const keys = (o) => Object.keys(o);
     const req = createRequire(import.meta.url);
     const { engine: ChimeEngine } = req(chimeEnginePath);
 
-    // Chime -> ItWave: real buildTriadPacket, exportStpgVec, fourierTuningFork
+    // Chime -> AllWave: real buildTriadPacket, exportStpgVec, fourierTuningFork
     const chimeState = {
       r: 1.25, rIn: 0.75, f: 2.0, orderN: 19, twinMode: "both",
       collapseLambda: 1.0, attractKappa: 0.9, sentinelOctave: 4, floorTimeOct: -4, xiLock: true,
@@ -316,25 +316,25 @@ const keys = (o) => Object.keys(o);
     };
     const realPkt = ChimeEngine.buildTriadPacket(chimeState, { hex: CANONICAL_SIN_HEX, widthBits: 64, laneMode: "collapse" });
     const pktRes = callTool("inspect_triad", { vector: realPkt });
-    check("chime->itwave: real Engine.buildTriadPacket parses through inspect_triad",
+    check("chime->allwave: real Engine.buildTriadPacket parses through inspect_triad",
       pktRes.ok && pktRes.data.format === "chime-triad/1" && pktRes.data.lanes.length === 2
       && pktRes.data.pFamily.quadrant === 2 && Math.abs(pktRes.data.cavity.cosPsi - 0.8) < 1e-4);
 
     const realVec = ChimeEngine.exportStpgVec(chimeState, { profile: "mobile-air", rows: 64, frameCount: 4, slotDur: 0.25 });
     const vecRes = callTool("build_timeline", { source: "vector", vector: realVec });
-    check("chime->itwave: real Engine.exportStpgVec builds cleanly with pFamily automation",
+    check("chime->allwave: real Engine.exportStpgVec builds cleanly with pFamily automation",
       vecRes.ok && vecRes.data.frames === 4 && vecRes.data.profile === "mobile-air"
       && vecRes.data.triad && vecRes.data.triad.pFamily.framesCount === 4);
 
     const realFork = ChimeEngine.fourierTuningFork({ profile: "radio-narrow", rows: 64, slotDur: 0.25 });
     const forkRes = callTool("build_timeline", { source: "vector", vector: realFork });
-    check("chime->itwave: real Engine.fourierTuningFork builds all 5 calibration frames",
+    check("chime->allwave: real Engine.fourierTuningFork builds all 5 calibration frames",
       forkRes.ok && forkRes.data.frames === 5 && forkRes.data.triad.kind === "fourier-tuning-fork");
 
-    // ItWave -> Chime: real ItWave rendered 28kHz physical-archive WAV -> Chime's Engine.decodeItWaveL2Preamble
+    // AllWave -> Chime: real AllWave rendered 28kHz physical-archive WAV -> Chime's Engine.decodeItWaveL2Preamble
     const wavDecoded = decodeWavMono(capturedWav);
     const chimeL2 = ChimeEngine.decodeItWaveL2Preamble(wavDecoded.samples, wavDecoded.sampleRate, { profile: "physical-archive", rows: 256 });
-    check("itwave->chime: ItWave rendered WAV Slot-0 L2 preamble decodes inside Chime Engine.decodeItWaveL2Preamble",
+    check("allwave->chime: AllWave rendered WAV Slot-0 L2 preamble decodes inside Chime Engine.decodeItWaveL2Preamble",
       chimeL2.ok && chimeL2.profile === "physical-archive" && chimeL2.fields.rows === 256 && chimeL2.fields.numSlots === 4,
       chimeL2.ok ? `profile=${chimeL2.profile} rows=${chimeL2.fields.rows} slots=${chimeL2.fields.numSlots}` : chimeL2.reason);
   }

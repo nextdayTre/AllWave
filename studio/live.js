@@ -1,4 +1,4 @@
-// ItWave Live — microphone in, one spectrogram display out.
+// AllWave Live — microphone in, one spectrogram display out.
 //
 // The display has ONE projection path. "Scrolling" and "time window" differ
 // only in which (t0, t1) is asked for:
@@ -13,8 +13,9 @@ import { SpectrogramField, binsToColumn, normalizeDb, DB_FLOOR } from "../src/en
 import { buildRgba } from "../src/engine/colormaps.js";
 import { PALETTE_NAMES, getLut } from "../src/engine/colormaps.js";
 import { mountSuiteNav } from "./suite-nav.js";
+import { initPwa } from "./pwa.js";
 
-const ROWS = 256;            // native vertical bins
+const ROWS = 512;            // native vertical bins (matches 0–20 kHz high-DPI OLED)
 const CAPACITY = 4096;       // ~68 s of columns at 60/s
 const COL_HZ = 120;          // gate ceiling only: one column per rendered frame in practice
 
@@ -22,14 +23,14 @@ const S = {
   mode: "live",              // live | frozen | replay
   windowSec: 8,
   frozenT: 0,
-  colormap: "itwave_emerald",
+  colormap: "allwave_emerald",
   gateDb: -90,
   gamma: 1,
   autoLevel: true,           // pick the dB window from the room, not a fixed one
   lowDb: -100,
   highDb: 0,
-  fftSize: 2048,
-  band: { fMinHz: 80, fMaxHz: 3000, freqScale: "linear" },   // room mic, not speaker playback
+  fftSize: 4096,
+  band: { fMinHz: 0, fMaxHz: 20000, freqScale: "linear" },   // full 0–20 kHz linear room display
   peakHold: false,          // optional left-edge max-hold strip
 };
 
@@ -45,7 +46,7 @@ let playSrc = null, playBuf = null, playStartClock = 0, playOffset = 0;
 let lastTake = null;                          // { buf, t0 } for repeat playback
 let demo = null;                              // demo sweep oscillator
 
-const binDb = new Float32Array(S.fftSize / 2 + 1);
+let binDb = new Float32Array(S.fftSize / 2 + 1);
 let lastPushT = -Infinity;
 let frameCount = 0;
 let lastKey = null;          // projection cache key (frozen frames cost nothing)
@@ -80,6 +81,7 @@ function resize() {
 }
 window.addEventListener("resize", resize);
 window.addEventListener("orientationchange", () => setTimeout(resize, 250));
+initPwa({ statusEl: $("pwa-status"), installBtn: $("btn-install-app") });
 
 // --- microphone --------------------------------------------------------------
 
@@ -314,7 +316,7 @@ function frame() {
   lastKey = key;
   projections++;
 
-  const proj = field.project({ t0, t1, outW, outH: ROWS, lowDb: -300, highDb: 0 });
+  const proj = field.project({ t0, t1, outW, outH: ROWS, lowDb: -300, highDb: 0, interpTime: true });
   autoLevels(proj, nowMs);
   const norm = normalizeDb(proj.db, {
     lowDb: S.lowDb, highDb: S.highDb, gateDb: S.gateDb,
@@ -435,7 +437,13 @@ function drawAxis() {
   const dpr = plotW / Math.max(1, rect.width);
   g.font = `${Math.round(11 * dpr)}px ui-monospace, monospace`;
   g.textBaseline = "middle";
-  for (const hz of [100, 200, 500, 1000, 2000, 5000, 8000]) {
+  const span = S.band.fMaxHz - S.band.fMinHz;
+  const ticks = span > 14000
+    ? [2000, 4000, 6000, 8000, 10000, 12000, 14000, 16000, 18000]
+    : span > 6000
+      ? [1000, 2000, 4000, 6000, 8000, 10000, 12000]
+      : [200, 500, 1000, 2000, 3000, 5000, 8000];
+  for (const hz of ticks) {
     if (hz < S.band.fMinHz || hz > S.band.fMaxHz) continue;
     let row = -1;
     for (let y = 0; y < ROWS; y++) {
@@ -630,6 +638,7 @@ $("band").onchange = (e) => {
 };
 $("fft").onchange = (e) => {
   S.fftSize = Number(e.target.value);
+  binDb = new Float32Array(S.fftSize / 2 + 1);
   if (analyser) analyser.fftSize = S.fftSize;
 };
 $("colormap").onchange = (e) => { S.colormap = e.target.value; };

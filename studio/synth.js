@@ -1,4 +1,4 @@
-// ItWave Live Adaptive Synth — Webcam / Screen / Calibration Pattern ->
+// AllWave Live Adaptive Synth — Webcam / Screen / Calibration Pattern ->
 // 4-Voice Dynamic-Adaptive ADSR Klein V4 AudioWorklet -> Real Post-Synthesis STFT Display
 // + Live 3D Isometric 4-Oscillator Wavetable Rack.
 
@@ -34,7 +34,7 @@ const S = {
   condMode: "outline",    // outline | event | raw
   scanMode: "sweep",      // sweep | slit | mean
   diffMode: "off",        // off | null | sum | mod
-  colormap: "itwave_emerald",
+  colormap: "allwave_emerald",
   mirror: false,
   facingMode: "environment",
   stereoIQ: false,
@@ -269,7 +269,7 @@ function captureWavL2() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `itwave-live-${S.mode}-${cols.length}f-L2.wav`;
+  a.download = `allwave-live-${S.mode}-${cols.length}f-L2.wav`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
   setStatus(`captured ${a.download} (${(combined.length / sr).toFixed(2)}s · L2 CRC16)`);
@@ -747,7 +747,7 @@ plotCanvas.addEventListener("click", () => {
 });
 
 // Expose lightweight debug/verification hook (additive, read-friendly)
-window.__itwaveSynth = {
+window.__allwaveSynth = {
   get state() {
     return {
       ...S,
@@ -767,6 +767,7 @@ window.__itwaveSynth = {
   field,
   oscRack,
 };
+window.__itwaveSynth = window.__allwaveSynth;
 
 document.body.dataset.synthReady = "true";
 requestAnimationFrame(tickLoop);

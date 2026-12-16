@@ -1,6 +1,6 @@
 # Acoustic Consensus — Category Waveshaping for Anonymous Polls & Trivia
 
-**A Simple, Mobile-First Real-World Use Case for ItWave / BitWave (*The Infinite Compassion*)**
+**A Simple, Mobile-First Real-World Use Case for AllWave / BitWave (*The Infinite Compassion*)**
 *Companion to [`docs/FOURIER-SPEC.md`](./FOURIER-SPEC.md), [`docs/SUITE-CAUSALITY.md`](./SUITE-CAUSALITY.md), and [`docs/AGENT-INTERFACE.md`](./AGENT-INTERFACE.md)*
 
 ---

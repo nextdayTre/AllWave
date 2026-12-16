@@ -53,14 +53,23 @@ export class AdditiveCore {
     this.dphase = new Uint32Array(P);
     this.phase0 = new Uint32Array(P);
     this.phase = new Uint32Array(P);
+    this.livePhase = new Uint32Array(P);
+    this.baseFreqs = new Float32Array(P);
     for (let p = 0; p < P; p++) {
       const f = Number(cfg.freqs[p]) || 0;
+      this.baseFreqs[p] = f;
       this.dphase[p] = Math.round((f / this.sr) * U32) >>> 0;
       // Schroeder minimum-crest phase law, same as the existing offline path.
       const phi = (Math.PI * p * (p - 1)) / Math.max(1, P);
       this.phase0[p] = Math.round((phi / (2 * Math.PI)) * U32) >>> 0;
+      this.livePhase[p] = this.phase0[p];
     }
     this.planes = [];
+  }
+
+  /** Reset continuous live-play oscillator phases back to Schroeder minimum-crest start. */
+  resetLivePhase() {
+    this.livePhase.set(this.phase0);
   }
 
   _updateTiming() {
@@ -159,6 +168,103 @@ export class AdditiveCore {
       }
       i += segLen;
     }
+  }
+
+  /**
+   * Continuous-phase real-time keyboard renderer with smooth portamento pitch glide,
+   * click-free attack/release envelope, and automatic Nyquist anti-aliasing.
+   * Leaves deterministic offline `render()` 100% untouched.
+   *
+   * @param {Float32Array} out
+   * @param {number} startSample
+   * @param {number} n
+   * @param {{pitch:number, targetPitch:number, glideAlpha:number, env:number, targetEnv:number, envAlpha:number, loop?:boolean}} live
+   */
+  renderLive(out, startSample, n, live) {
+    const {
+      P, C, sr, livePhase, dphase, baseFreqs, planes, cosPlanes,
+      slotLen, fadeN, gain, slotGain, _colScale: colScale,
+    } = this;
+    const total = this.totalSamples;
+    if (!total || !planes.length) return;
+    const nyqLimit = sr * 0.485;
+    const doLoop = live.loop !== false;
+    let pitch = live.pitch || 1;
+    const targetPitch = live.targetPitch || 1;
+    const glideAlpha = live.glideAlpha ?? 1;
+    let env = live.env ?? 1;
+    const targetEnv = live.targetEnv ?? 1;
+    const envAlpha = live.envAlpha ?? 1;
+
+    for (let k = 0; k < n; k++) {
+      // Smooth 1-pole pitch portamento & click-free envelope per sample
+      pitch += (targetPitch - pitch) * glideAlpha;
+      env += (targetEnv - env) * envAlpha;
+
+      let g = startSample + k;
+      if (doLoop) {
+        g = g % total;
+        if (g < 0) g += total;
+      } else if (g >= total) {
+        break;
+      }
+
+      const slot = Math.floor(g / slotLen);
+      if (slot >= planes.length) break;
+      const off = g - slot * slotLen;
+      const plane = planes[slot];
+      const cosPlane = cosPlanes && cosPlanes[slot] ? cosPlanes[slot] : null;
+      const sg = slotGain ? slotGain[slot] : 1;
+
+      const cf = off * colScale;
+      let c0 = cf | 0;
+      if (c0 > C - 1) c0 = C - 1;
+      const c1 = c0 < C - 1 ? c0 + 1 : C - 1;
+      const frac = cf - c0;
+      const w0 = 1 - frac;
+      const w1 = frac;
+
+      let acc = 0;
+      if (cosPlane) {
+        for (let p = 0; p < P; p++) {
+          const fScaled = baseFreqs[p] * pitch;
+          if (fScaled <= 0 || fScaled >= nyqLimit) continue;
+          const row = p * C;
+          const ampSin = plane[row + c0] * w0 + plane[row + c1] * w1;
+          const ampCos = cosPlane[row + c0] * w0 + cosPlane[row + c1] * w1;
+          const ph = livePhase[p];
+          if (ampSin !== 0 || ampCos !== 0) {
+            acc += ampCos * SIN[((ph + QUARTER_TURN) >>> 0) >>> 20] + ampSin * SIN[ph >>> 20];
+          }
+          livePhase[p] = (ph + ((dphase[p] * pitch) >>> 0)) >>> 0;
+        }
+      } else {
+        for (let p = 0; p < P; p++) {
+          const fScaled = baseFreqs[p] * pitch;
+          if (fScaled <= 0 || fScaled >= nyqLimit) continue;
+          const row = p * C;
+          const amp = plane[row + c0] * w0 + plane[row + c1] * w1;
+          const ph = livePhase[p];
+          if (amp !== 0) {
+            acc += amp * SIN[ph >>> 20];
+          }
+          livePhase[p] = (ph + ((dphase[p] * pitch) >>> 0)) >>> 0;
+        }
+      }
+
+      let f = 1;
+      if (fadeN > 0) {
+        if (off < fadeN) f = 0.5 * (1 - Math.cos((Math.PI * off) / fadeN));
+        else if (off >= slotLen - fadeN) {
+          const j = slotLen - 1 - off;
+          f = 0.5 * (1 - Math.cos((Math.PI * j) / fadeN));
+        }
+      }
+      out[k] += acc * f * gain * sg * env;
+    }
+
+    live.pitch = pitch;
+    live.env = env;
   }
 
   /**

@@ -20,8 +20,27 @@ class AdditiveEngineProcessor extends AudioWorkletProcessor {
     this.blocks = 0;
     this.total = 0;
     this.core = null;
+    // Live tactile keyboard mode (continuous phase + smooth portamento glide + click-free gate)
+    this.liveMode = false;
+    this.liveLoop = true;
+    this.liveSlotIndex = -1; // >= 0 loops/plays only that single slot when playing keyboard
+    this.liveState = {
+      pitch: 1,
+      targetPitch: 1,
+      glideAlpha: 1,
+      env: 0,
+      targetEnv: 0,
+      envAlpha: 0.005,
+      loop: true,
+    };
     if (o.timeline) this._load(o.timeline);
     this.port.onmessage = (ev) => this._onMessage(ev.data || {});
+  }
+
+  _tauToAlpha(ms) {
+    const s = Math.max(0, Number(ms) || 0) * 0.001;
+    if (s <= 0.0002) return 1;
+    return 1 - Math.exp(-1 / (s * sampleRate));
   }
 
   _load(tl) {
@@ -52,9 +71,58 @@ class AdditiveEngineProcessor extends AudioWorkletProcessor {
   _onMessage(m) {
     switch (m.type) {
       case "play":
+        this.liveMode = false;
         this.playing = !!m.on;
         this.port.postMessage({ type: "state", playing: this.playing, pos: this.pos });
         break;
+      case "noteOn": {
+        if (!this.core || !this.total) break;
+        const ratio = Math.max(0.0625, Math.min(16, Number(m.pitchRatio) || 1));
+        const legato = !!m.legato && this.liveMode && this.playing && this.liveState.env > 0.02;
+        const glideMs = Number.isFinite(Number(m.glideMs)) ? Number(m.glideMs) : 65;
+        const attackMs = Number.isFinite(Number(m.attackMs)) ? Number(m.attackMs) : 8;
+        this.liveLoop = m.loop !== false;
+        this.liveSlotIndex = Number.isInteger(m.slotIndex) ? m.slotIndex : -1;
+        this.liveState.loop = this.liveLoop;
+        this.liveState.targetPitch = ratio;
+        this.liveState.glideAlpha = legato ? this._tauToAlpha(glideMs) : 1;
+        if (!legato) {
+          this.liveState.pitch = ratio;
+          this.core.resetLivePhase();
+          if (this.liveSlotIndex >= 0 && this.liveSlotIndex < this.core.planes.length) {
+            this.pos = this.liveSlotIndex * this.core.slotLen;
+          } else if (Number.isFinite(Number(m.startPos))) {
+            this.pos = Math.max(0, Math.min(this.total - 1, Math.round(Number(m.startPos))));
+          } else {
+            this.pos = 0;
+          }
+        }
+        this.liveState.targetEnv = 1;
+        this.liveState.envAlpha = this._tauToAlpha(attackMs);
+        this.liveMode = true;
+        this.playing = true;
+        this.port.postMessage({ type: "state", playing: true, pos: this.pos, liveMode: true, pitchRatio: ratio });
+        break;
+      }
+      case "noteGlide": {
+        if (!this.core || !this.liveMode) break;
+        const ratio = Math.max(0.0625, Math.min(16, Number(m.pitchRatio) || 1));
+        const glideMs = Number.isFinite(Number(m.glideMs)) ? Number(m.glideMs) : 65;
+        this.liveState.targetPitch = ratio;
+        this.liveState.glideAlpha = this._tauToAlpha(glideMs);
+        break;
+      }
+      case "noteOff": {
+        if (!this.liveMode) break;
+        const releaseMs = Number.isFinite(Number(m.releaseMs)) ? Number(m.releaseMs) : 35;
+        this.liveState.targetEnv = 0;
+        this.liveState.envAlpha = this._tauToAlpha(releaseMs);
+        break;
+      }
+      case "liveSlot": {
+        this.liveSlotIndex = Number.isInteger(m.slotIndex) ? m.slotIndex : -1;
+        break;
+      }
       case "seek":
         this.pos = Math.max(0, Math.min(this.total, (m.pos | 0)));
         this.port.postMessage({ type: "tick", pos: this.pos, blocks: this.blocks });
@@ -95,6 +163,59 @@ class AdditiveEngineProcessor extends AudioWorkletProcessor {
     if (!out) return true;
     out.fill(0);
     if (!this.core || !this.playing || this.total === 0) return true;
+
+    if (this.liveMode) {
+      const slotLen = this.core.slotLen;
+      let startPos = this.pos;
+      let rangeStart = 0;
+      let rangeEnd = this.total;
+      if (this.liveSlotIndex >= 0 && this.liveSlotIndex < this.core.planes.length) {
+        rangeStart = this.liveSlotIndex * slotLen;
+        rangeEnd = rangeStart + slotLen;
+        if (startPos < rangeStart || startPos >= rangeEnd) startPos = rangeStart;
+      }
+      const rangeLen = Math.max(1, rangeEnd - rangeStart);
+
+      // Render in sub-chunks if wrapping inside a single locked slot
+      let written = 0;
+      while (written < out.length) {
+        const rem = rangeEnd - startPos;
+        const chunk = Math.min(out.length - written, Math.max(1, rem));
+        const view = written === 0 && chunk === out.length ? out : out.subarray(written, written + chunk);
+        this.core.renderLive(view, startPos, chunk, this.liveState);
+        startPos += chunk;
+        written += chunk;
+        if (startPos >= rangeEnd) {
+          if (this.liveLoop) {
+            startPos = rangeStart + ((startPos - rangeStart) % rangeLen);
+          } else {
+            this.liveState.targetEnv = 0;
+            this.liveState.envAlpha = this._tauToAlpha(12);
+            break;
+          }
+        }
+      }
+      applySoftKnee(out, out.length, this.knee, this.ceiling);
+      this.pos = startPos;
+      this.blocks++;
+      if ((this.blocks & 3) === 0) {
+        this.port.postMessage({
+          type: "tick",
+          pos: this.pos,
+          blocks: this.blocks,
+          pitch: this.liveState.pitch,
+          env: this.liveState.env,
+          liveMode: true,
+        });
+      }
+      if (this.liveState.targetEnv === 0 && this.liveState.env < 0.0008) {
+        this.liveState.env = 0;
+        this.playing = false;
+        this.liveMode = false;
+        this.port.postMessage({ type: "noteEnded", pos: this.pos });
+      }
+      return true;
+    }
 
     if (this.pos >= this.total) {
       if (this.autoStretch) {

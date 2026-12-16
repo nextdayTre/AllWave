@@ -257,7 +257,7 @@ absolute image paths in `files[]`):
   "mcpServers": {
     "stpg-studio": {
       "command": "node",
-      "args": ["C:\\path\\to\\itwave\\scripts\\mcp-server.mjs"]
+      "args": ["C:\\path\\to\\allwave\\scripts\\mcp-server.mjs"]
     }
   }
 }

@@ -31,7 +31,7 @@ Three prototype families were mined:
 Both were **means to an end** during prototyping: the quickest hosts available for
 auditioning a 2-D partial matrix and a wavetable while the DSP was being worked out.
 They are **not** mandated technologies, required integrations, or roadmap commitments,
-and nothing in ItWave depends on either one.
+and nothing in AllWave depends on either one.
 
 What was worth keeping is only the **container arithmetic** — a float32 stereo WAV whose
 two channels are two 2-D planes, and a RIFF metadata chunk declaring a wavetable frame
@@ -71,7 +71,7 @@ convention differed — see §2.1.
 | window | formula | sidelobe | source |
 |---|---|---|---|
 | `rect` | `1` | −13 dB | TRD |
-| `hann` | `0.5 − 0.5cos(2πn/D)` | −31.5 dB | TRD, loom, ItWave |
+| `hann` | `0.5 − 0.5cos(2πn/D)` | −31.5 dB | TRD, loom, AllWave |
 | `hamming` | `0.54 − 0.46cos(2πn/D)` | −42 dB | TRD, loom |
 | `blackman` | `0.42 − 0.5c₁ + 0.08c₂` | −58 dB | TRD, loom |
 | `blackmanHarris` | `0.35875 − 0.48829c₁ + 0.14128c₂ − 0.01168c₃` | **−92 dB** | TRD, loom |
@@ -90,7 +90,7 @@ the one continuous knob between those extremes.
 
 ```
 symmetric : D = N−1   → numpy.hanning, the RX11 TRD tables
-periodic  : D = N     → ItWave's js/dsp.js, and every STFT needing COLA unity gain
+periodic  : D = N     → AllWave's js/dsp.js, and every STFT needing COLA unity gain
 ```
 
 `makeWindow` defaults to **periodic**. Mixing conventions between the window and the COLA
@@ -106,7 +106,7 @@ full-scale sine at **0 dBFS** is:
 sineReferenceScale(w) = 2 / Σw
 ```
 
-This is the same number as ItWave's existing `normScale = 2.0 / winSum` — verification
+This is the same number as AllWave's existing `normScale = 2.0 / winSum` — verification
 that the two implementations already agree on the important part.
 
 ---
@@ -124,7 +124,7 @@ if (gateDb > lowDb && db < gateDb) norm = 0     // hard floor, NO rescale
 
 The gate is a visibility floor, not a compressor: what passes keeps its normal colour
 mapping. Defaults found in the wild: Python viewer `−120..+10`, Spectro TV `−80..0`
-(the settings screenshot), ItWave `−78` **peak-relative**. Moving ItWave to dBFS is what
+(the settings screenshot), AllWave `−78` **peak-relative**. Moving AllWave to dBFS is what
 makes the floor and ceiling sliders mean absolute things.
 
 Crossed bounds are ordered rather than rejected (the modal lets you drag floor above
@@ -191,7 +191,7 @@ if gamma != 1: vis = vis ** gamma        # 0.85 = Harmor's onboard default
 rgb = lut[round(vis*255)]
 ```
 
-ItWave currently fuses a gamma into per-channel exponents (`v^2.2`, `v^1.8`). Separating
+AllWave currently fuses a gamma into per-channel exponents (`v^2.2`, `v^1.8`). Separating
 them is what lets one palette feel like Harmor and another like RX11 without re-tuning.
 
 ---
@@ -291,7 +291,7 @@ chunk  = "clm " + u32(len) + "<!>2048 00000000 wavetable (<name>)"
 Not salvaged, on purpose:
 
 - every trace of Tkinter, egui, rodio, ringbuf, arc-swap — framework glue;
-- `workbench/planes.py`'s `SpectralBank` object (ItWave has its own plane model);
+- `workbench/planes.py`'s `SpectralBank` object (AllWave has its own plane model);
 - the prototypes' `#![allow(dead_code)]` habits — where code was unwired, this reference
   says so instead of pretending otherwise;
 - host-specific project files, installers, and the `$Temp` / conflict-file debris.

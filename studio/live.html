@@ -2,10 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="icon" href="data:,">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#05080d">
-<title>ItWave — Live Mic</title>
+<meta name="theme-color" content="#05070a">
+<meta name="mobile-web-app-capable" content="yes">
+<title>AllWave — Live Mic</title>
 <link rel="stylesheet" href="./suite-shell.css">
 <style>
   :root{
@@ -106,7 +109,7 @@
 <body>
   <header>
     <span class="dot" id="dot"></span>
-    <h1>ItWave Live</h1>
+    <h1>AllWave Live</h1>
     <div id="suite-nav-mount"></div>
     <span id="status">idle</span>
     <button id="more" aria-label="Settings">⋯</button>
@@ -138,8 +141,11 @@
       <div class="row"><label>gamma</label><input type="range" id="gamma" min="0.4" max="2.4" step="0.05" value="1"><output id="gamma-o"></output></div>
       <div class="row"><label>spectrum</label><select id="peaks"><option value="0" selected>off</option><option value="1">left strip</option></select><output></output></div>
       <div class="sect">Analysis</div>
-      <div class="row"><label>FFT</label><select id="fft"><option>1024</option><option selected>2048</option><option>4096</option></select><output></output></div>
-      <div class="row"><label>band</label><select id="band"><option value="80,3000" selected>room 80 Hz–3 kHz</option><option value="80,1500">voice 80 Hz–1.5 kHz</option><option value="300,8000">mobile-air 300 Hz–8 kHz</option><option value="80,12000">wide 80 Hz–12 kHz</option><option value="0,16000">full 0–16 kHz</option></select><output></output></div>
+      <div class="row"><label>FFT</label><select id="fft"><option>1024</option><option>2048</option><option selected>4096</option><option>8192</option></select><output></output></div>
+      <div class="row"><label>band</label><select id="band"><option value="0,20000" selected>full 0–20 kHz</option><option value="80,12000">wide 80 Hz–12 kHz</option><option value="300,8000">mobile-air 300 Hz–8 kHz</option><option value="80,3000">room 80 Hz–3 kHz</option><option value="80,1500">voice 80 Hz–1.5 kHz</option></select><output></output></div>
+      <div class="sect">Standalone App</div>
+      <div class="row"><label>offline</label><output id="pwa-status" style="grid-column:2 / span 2; text-align:left; line-height:1.4">Checking offline cache…</output></div>
+      <button class="btn primary" id="btn-install-app" style="width:100%; margin:6px 0" hidden>＋ Install AllWave App</button>
       <div class="sect">Diagnostics</div>
       <div class="row"><label>stats</label><output id="stats" style="grid-column:2 / span 2; text-align:left; white-space:pre-line; line-height:1.5">—</output></div>
       <button class="sheet-close" id="sheet-close">Done</button>

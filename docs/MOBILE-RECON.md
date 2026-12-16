@@ -47,7 +47,7 @@ Pulled off the phone as-is:
 
 ![Spectrogram app — single tone, 1.1 kHz band](<../recon/phone/Screenshot_20260609_191034_Spectrogram.jpg>)
 ![Spectrogram app — image-as-audio decoded, Note G2 / 97 Hz readout](<../recon/phone/Screenshot_20260609_191104_Spectrogram.jpg>)
-![SpectralView Analyzer — the ItWave test card, read through a generic Android analyzer](<../recon/phone/Screenshot_20260613_135518_SpectralView Analyzer.jpg>)
+![SpectralView Analyzer — the AllWave test card, read through a generic Android analyzer](<../recon/phone/Screenshot_20260613_135518_SpectralView Analyzer.jpg>)
 
 The third is the important one: it is the **audio-as-video test card read back through a
 third-party Android analyzer** — the analytic Morlet pulse pair, 1 kHz blobs and 2 kHz spikes, all
@@ -56,7 +56,7 @@ question in practice, on this hardware, before we write a line of mobile code.
 
 ### 2.2 `phone_studio.zip` — a working mobile studio already exists (different lineage)
 
-It is **not** the itwave JS app. It is the Harmor/Pipeline Studio line
+It is **not** the AllWave JS app. It is the Harmor/Pipeline Studio line
 (`C:\Users\trevor\Documents\Mr_Professional_Esq\Harmor_research\`), re-hosted for Termux:
 
 ```
@@ -84,7 +84,7 @@ numpy on-device** (use the `pkg` packages).
 
 ---
 
-## 3. The itwave surface that could go mobile tomorrow
+## 3. The AllWave surface that could go mobile tomorrow
 
 Three candidates, ranked by overhead:
 

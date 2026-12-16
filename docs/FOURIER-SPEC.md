@@ -1,6 +1,6 @@
 # Spectral Synthesis as a Universal Physical Visual Carrier
 
-**Foundational Theory, Signal Proofs, and System Specification for *The Infinite Compassion* (Ramanujan Chime / BitWave / ItWave Triad)**
+**Foundational Theory, Signal Proofs, and System Specification for *The Infinite Compassion* (Ramanujan Chime / BitWave / AllWave Triad)**
 *Version 1.3-draft · Companion to [`docs/AGENT-INTERFACE.md`](./AGENT-INTERFACE.md), [`docs/SUITE-CAUSALITY.md`](./SUITE-CAUSALITY.md), [`review/LEVEL-AND-HEADROOM.md`](../review/LEVEL-AND-HEADROOM.md), [`review/DESIGN-QUESTIONS.md`](../review/DESIGN-QUESTIONS.md), `Ramanujan Sphere/docs/VESSEL-CALCULUS.md`, `Ramanujan Sphere/docs/TRIAD-COMPRESSION-BRIDGE.md`, `Ramanujan Sphere/HARMONY_ENGINE.md`, and `BitWave/docs/BITWAVE-SEED-CALCULUS.md`*
 
 ---
@@ -9,7 +9,7 @@
 
 A spectrogram instrument turns two-dimensional visual structures—photographs, PDF pages, event-camera video streams, and discrete state registers—into one-dimensional acoustic waveforms whose short-time Fourier transform *is* the visual artifact. Rather than treating audio merely as a digital novelty, this specification formalizes **deterministic additive synthesis** as a universal, zero-decoder physical carrier capable of surviving air gaps (smartphone speaker to microphone), narrowband FM voice radios (walkie-talkies / EMS), magnetic tape, and vinyl records.
 
-Viewed across the complete **Ramanujan Chime $\rightleftharpoons$ BitWave $\rightleftharpoons$ ItWave** triad—collectively titled ***The Infinite Compassion*** (pairing italicized mathematical/musical **$\infty$** with ***Compass-ion***, referencing directional $\mathbb{Z}_4$ compass polarity and a **bidirectional, free-compute amorphic waveform model** rather than one-way compression)—the architecture forms a closed, reversible **3D $\rightleftharpoons$ 1D $\rightleftharpoons$ 2D/Audio Fourier & Polarity Loop**: a 3D hollow-sphere harmonic vessel ($V = \frac{4}{3}\pi(R^3 - r^3)$) with an analytic Morlet core collapses ($\lambda: 0 \to 1$) into a compact 1D discrete BitWave sine/cosine register ($R_W \in \mathbb{Z}_{16}^M$), which translates directly into ItWave's continuous-phase additive synthesizer for transmission across physical acoustic and radio channels—while the exact generative inverse ($\lambda: 1 \to 0$) lifts any 2D ItWave image, Event-Cam, or spectrogram plane on $z = 0$ back out into 3D hollow-cavity waveform space for live harmonic modulation and resynthesis. Every engineering constraint—frequency axis geometry, scan speed, green-outline spectral sparsity, sine/cosine quadrature modulation, adaptive walkie-talkie stretch loops, and self-describing acoustic headers—follows directly from a continuous chain of classical proofs spanning 18th-century harmonic analysis through 20th-century information theory.
+Viewed across the complete **Ramanujan Chime $\rightleftharpoons$ BitWave $\rightleftharpoons$ AllWave** triad—collectively titled ***The Infinite Compassion*** (pairing italicized mathematical/musical **$\infty$** with ***Compass-ion***, referencing directional $\mathbb{Z}_4$ compass polarity and a **bidirectional, free-compute amorphic waveform model** rather than one-way compression)—the architecture forms a closed, reversible **3D $\rightleftharpoons$ 1D $\rightleftharpoons$ 2D/Audio Fourier & Polarity Loop**: a 3D hollow-sphere harmonic vessel ($V = \frac{4}{3}\pi(R^3 - r^3)$) with an analytic Morlet core collapses ($\lambda: 0 \to 1$) into a compact 1D discrete BitWave sine/cosine register ($R_W \in \mathbb{Z}_{16}^M$), which translates directly into AllWave's continuous-phase additive synthesizer for transmission across physical acoustic and radio channels—while the exact generative inverse ($\lambda: 1 \to 0$) lifts any 2D AllWave image, Event-Cam, or spectrogram plane on $z = 0$ back out into 3D hollow-cavity waveform space for live harmonic modulation and resynthesis. Every engineering constraint—frequency axis geometry, scan speed, green-outline spectral sparsity, sine/cosine quadrature modulation, adaptive walkie-talkie stretch loops, and self-describing acoustic headers—follows directly from a continuous chain of classical proofs spanning 18th-century harmonic analysis through 20th-century information theory.
 
 ---
 
@@ -82,7 +82,7 @@ Already implemented in `src/engine/additive-core.js`, this reduces measured cres
 
 ## 2. Spectral Sparsity Proof: Why Green-Outline-on-Black Maximizes SNR
 
-ItWave intentionally avoids transmitting full dense grayscale photographs over degraded physical channels, instead pre-processing imagery into **sparse luminous contours on a pure black background** (rendered visually in phosphor green). This is not merely aesthetic—it is mathematically optimal under a fixed transmitter power ceiling.
+AllWave intentionally avoids transmitting full dense grayscale photographs over degraded physical channels, instead pre-processing imagery into **sparse luminous contours on a pure black background** (rendered visually in phosphor green). This is not merely aesthetic—it is mathematically optimal under a fixed transmitter power ceiling.
 
 Let a physical speaker or radio transmitter have fixed total RMS power budget $P_{\text{total}}$. If a column activates $N_{\text{eff}}$ frequency rows out of $P$ total rows at uniform amplitude $a$, Parseval's law gives:
 
@@ -163,9 +163,9 @@ The frequency grid `freqAxis` is a per-recipe parameter, not a global constant:
 
 ### 4.3 Parallel Multi-Carrier (Visual OFDM) vs. Classic Serial SSTV
 
-Classic SSTV (Martin M1, Robot 36) sweeps a single FM carrier serially across pixels (~2,150 channel-values/s in a 2.7 kHz radio band—hitting the exact same Gabor limit). ItWave transmits all $R$ rows simultaneously in parallel:
+Classic SSTV (Martin M1, Robot 36) sweeps a single FM carrier serially across pixels (~2,150 channel-values/s in a 2.7 kHz radio band—hitting the exact same Gabor limit). AllWave transmits all $R$ rows simultaneously in parallel:
 
-| Property | Classic Serial FM SSTV | ItWave Parallel Additive (Visual OFDM) |
+| Property | Classic Serial FM SSTV | AllWave Parallel Additive (Visual OFDM) |
 |---|---|---|
 | Bandwidth limit | $R \times C_s \le B$ | $R \times C_s \le B$ (same physics) |
 | Effect of 0.2 s static burst | Line sync loss → tears/skews remaining image | Blanks ~3 vertical columns; rest of image stays aligned |
@@ -195,7 +195,7 @@ Halving the scan rate doubles column dwell time ($E_{\text{col}} \propto 1/C_s$)
 1. **Pass 1 — Scout (`1×`, e.g. 5 s):** Fast preview scan. On a clean link, the receiver recognizes the image immediately and chirps/voices back *"got it clean."*
 2. **Pass 2 — Clear (`2×` stretch, e.g. 10 s):** Transmitter recycles automatically at half speed (+3 dB integration gain, sharper vertical edges).
 3. **Pass 3 — Deep Crawl (`4×` stretch, e.g. 20 s):** Quarter speed (+6 dB integration gain) for severe static or long range.
-4. **Optional Multi-Pass Stacking:** If an ItWave receiver accumulates $K$ repeated passes at matched speed, non-coherent spectrogram averaging boosts SNR by $\sqrt{K}$ (+3 dB per doubling of passes).
+4. **Optional Multi-Pass Stacking:** If an AllWave receiver accumulates $K$ repeated passes at matched speed, non-coherent spectrogram averaging boosts SNR by $\sqrt{K}$ (+3 dB per doubling of passes).
 
 ### 5.3 Self-Describing Acoustic Preamble (Slot 0)
 
@@ -203,18 +203,22 @@ The existing 64-byte (512-bit) Layer-2 binary header (`studio/payload.js` — ma
 
 - **Geometry:** 32 rows × 16 columns (512 high-contrast binary cells) framed by thin boundary pilot tones at $f_{\min}$ and $f_{\max}$.
 - **Duration:** At 16 cols/s (`radio-narrow`), the entire self-describing header transmits in **1.0 second flat** (0.5 s at 32 cols/s on vinyl/archive).
-- **Backward-compatible flag extension:** Byte 3 (`flags`) in `studio/payload.js` currently uses only bit 0 (`FLAG_TRIM`) and bit 1 (`FLAG_BREATHING`). Bits 2–7 remain available for:
+- **Backward-compatible flag extension:** Byte 3 (`flags`) in `studio/payload.js` uses bits 0–5; bits 6–7 remain available:
   - `bit 2` (`0x04`): `FLAG_LINEAR_AXIS` (`1 = linear`, `0 = log`)
   - `bit 3` (`0x08`): `FLAG_OUTLINE` (`1 = sparse outline/event`, `0 = raw`)
   - `bit 4` (`0x10`): `FLAG_QUADRATURE` (`1 = cos/sin quadrature active`)
   - `bit 5` (`0x20`): `FLAG_PILOTS` (`1 = fMin/fMax framing pilot rails present`)
+  - `bit 6` (`0x40`): `FLAG_FRAME_SYNC` — *proposed*: a 1 kHz tick once per frame at $t = k\cdot\Delta T$;
+    the rate is already carried by `slotDurMs` ($f_s = 1000/\text{slotDurMs}$). See
+    [`docs/MOBILE-SPECTROGRAM.md`](MOBILE-SPECTROGRAM.md) §5.
+  - `bit 7` (`0x80`): reserved.
 - **Result:** Any raw radio transmission, cassette recording, or vinyl cut becomes **100% self-describing**—visually recognizable as a crisp binary banner before the image, and machine-decodable with CRC16 verification to auto-configure the receiver before pixel 1 arrives.
 
 ---
 
-## 6. The Unified Triad: Ramanujan Chime $\rightleftharpoons$ BitWave $\rightleftharpoons$ ItWave
+## 6. The Unified Triad: Ramanujan Chime $\rightleftharpoons$ BitWave $\rightleftharpoons$ AllWave
 
-The **Ramanujan Chime**, **BitWave**, and **ItWave** are not three separate tools—they are three dimensional projections of one unified harmonic object, closed by **Fourier / Morlet domain compression**:
+The **Ramanujan Chime**, **BitWave**, and **AllWave** are not three separate tools—they are three dimensional projections of one unified harmonic object, closed by **Fourier / Morlet domain compression**:
 
 ```text
   [1. RAMANUJAN CHIME — 3D Continuous Vessel (d = 3)]
@@ -231,10 +235,10 @@ The **Ramanujan Chime**, **BitWave**, and **ItWave** are not three separate tool
       Dual Radix: Base-16 Y (Just Intonation h/8) × 4-Bit Nibble X (Z_M)
       Cyclic Z₄ Phase Ladder: +sin (F1) → +cos (rol N/4) → −sin (rol N/2) → −cos (ror N/4)
                  │
-                 │  BitWave → ItWave Frame-State Stream (cos / sin vector timeline)
+                 │  BitWave → AllWave Frame-State Stream (cos / sin vector timeline)
                  │  + Spectral Sparsity (Outline / Event-Cam Δ)
                  ▼
-  [3. ITWAVE — 2D Time–Frequency Physical Carrier (Continuous ISTFT)]
+  [3. ALLWAVE — 2D Time–Frequency Physical Carrier (Continuous ISTFT)]
       AdditiveCore: s(t) = Σ_p [ x_p(t)cos(2πf_p t) + y_p(t)sin(2πf_p t) ]
       Gabor Bound: R × C_s ≤ B   |   Parseval Law: RMS² = ½ Σ (x_p² + y_p²)
       Physical Media: WAV · MP3 · Phone Speaker · Walkie-Talkie (OFDM) · Vinyl · Tape
@@ -242,7 +246,7 @@ The **Ramanujan Chime**, **BitWave**, and **ItWave** are not three separate tool
 
 ### 6.1 The 3D Analytic Morlet Wavelet & Gabor Equality Bridge
 
-In §1.3, Gabor's uncertainty bound ($\Delta t \cdot \Delta f \ge \frac{1}{4\pi}$) sets the universal pixel-rate ceiling $R \times C_s \le B$ of ItWave's spectrogram. In The Ramanujan Chime (`HARMONY_ENGINE.md` §4.2), the **3D analytic Morlet atom** is the *unique* function in analysis that attains exact Gabor equality ($\Delta t \cdot \Delta f = \frac{1}{4\pi}$):
+In §1.3, Gabor's uncertainty bound ($\Delta t \cdot \Delta f \ge \frac{1}{4\pi}$) sets the universal pixel-rate ceiling $R \times C_s \le B$ of AllWave's spectrogram. In The Ramanujan Chime (`HARMONY_ENGINE.md` §4.2), the **3D analytic Morlet atom** is the *unique* function in analysis that attains exact Gabor equality ($\Delta t \cdot \Delta f = \frac{1}{4\pi}$):
 
 $$\psi(t) \;=\; k_0\,e^{i\omega_0 t}\,e^{-t^2 / 2} \;=\; k_0\,e^{-t^2/2}\big(\cos\omega_0 t + i\sin\omega_0 t\big)$$
 
@@ -261,9 +265,9 @@ Three exact invariants lock the triad together across the collapse:
    - $d = 2$ ($\lambda = \frac{1}{2}$, 2D Archimedes Slice $A(z) = \pi(R^2 - r^2)$): **Golden** $\varphi \approx 1.6180$ ($\varphi^2 = \varphi + 1$).
    - $d = 1$ ($\lambda = 1$, 1D Collapsed BitWave): **Octave** $2$ ($2^1 = 2^0 + 1$, exact $W \to W/2$ Natural Fold).
 2. **The Bijective 5-Rung Dual Closure Ladder (`VESSEL-CALCULUS.md` §5.9):**
-   The Chime's 4 spatial radial derivatives (nilpotent closure $\partial^4 V \equiv 0$) map 1:1 onto BitWave's cyclic $\mathbb{Z}_4$ sine/cosine quadrature ladder—supplying **bit-exact** `cos` and `sin` vectors directly to ItWave's quadrature synthesizer (§3):
+   The Chime's 4 spatial radial derivatives (nilpotent closure $\partial^4 V \equiv 0$) map 1:1 onto BitWave's cyclic $\mathbb{Z}_4$ sine/cosine quadrature ladder—supplying **bit-exact** `cos` and `sin` vectors directly to AllWave's quadrature synthesizer (§3):
 
-   | Rung | Chime 3D Radial Ladder ($\partial^k V$) | BitWave $\mathbb{Z}_4$ Phase Ladder | BitWave 64-Bit Vector (`R = Sine`) | ItWave Quadrature Role |
+   | Rung | Chime 3D Radial Ladder ($\partial^k V$) | BitWave $\mathbb{Z}_4$ Phase Ladder | BitWave 64-Bit Vector (`R = Sine`) | AllWave Quadrature Role |
    | :---: | :--- | :--- | :--- | :--- |
    | **0** | $V = \frac{4}{3}\pi(R^3 - r^3)$ (`Lock V`) | $+\sin\theta$ (`F1`) | `8ADEFEDA85210125` | $Q$ carrier (`+sin`) |
    | **1** | $\pm 4\pi R^2, -4\pi r^2$ (Flux / $\eta^2$) | $+\cos\theta$ (`rol(F1, W/4)`) | `FEDA852101258ADE` | $I$ quadrature (`+cos`) |
@@ -273,13 +277,13 @@ Three exact invariants lock the triad together across the collapse:
 
 3. **Domain Compression + Unified Energy & Time-Scale Duality:**
    - **Compression for Physical Channels:** Collapsing a 3D Chime / Morlet state via $(\lambda, \kappa)$ into BitWave's Base-16 Just Intonation register ($f(h)/f_0 = h/8$, 8 bytes for 64-bit / 32 bytes for 256-bit) compresses continuous 3D harmonic dynamics into an ultra-sparse, exact discrete skeleton ideal for narrowband radio and acoustic transmission.
-   - **Parseval Unification:** Chime's conjugate-bus conservation ($|E_+\mathcal{P}|^2 + |E_-\mathcal{P}|^2 = V^2\cos^2\theta + V^2\sin^2\theta = V^2$) and ItWave's column energy law ($\text{RMS}^2 = \frac{1}{2}\sum_p (x_p^2 + y_p^2)$) are the exact same theorem in 3D and 2D.
-   - **Observer Time-Zoom vs. Pitch-Invariant Stretch:** Chime's Floor Time-Zoom ($\Xi = 2^\sigma T$, `VESSEL-CALCULUS.md` §5.10.5) scales temporal observation without altering the chime's pitch, mirroring ItWave's Speed Knob (§5.2), which stretches horizontal scan rate $C_s$ without shifting vertical frequency bins $f_p$.
-   - **Archimedes Slice & Masked Resynthesis:** The constant-area Archimedes corridor ($A_{\text{slice}}(z) = \pi(R^2 - r^2)$, `VESSEL-CALCULUS.md` §5.10.6) decomposes $V = V_{\text{swept}} + V_{\text{rem}}$—the exact volumetric parent of ItWave's `+POS / -NEG` breathing polarity and sparse contour mask.
+   - **Parseval Unification:** Chime's conjugate-bus conservation ($|E_+\mathcal{P}|^2 + |E_-\mathcal{P}|^2 = V^2\cos^2\theta + V^2\sin^2\theta = V^2$) and AllWave's column energy law ($\text{RMS}^2 = \frac{1}{2}\sum_p (x_p^2 + y_p^2)$) are the exact same theorem in 3D and 2D.
+   - **Observer Time-Zoom vs. Pitch-Invariant Stretch:** Chime's Floor Time-Zoom ($\Xi = 2^\sigma T$, `VESSEL-CALCULUS.md` §5.10.5) scales temporal observation without altering the chime's pitch, mirroring AllWave's Speed Knob (§5.2), which stretches horizontal scan rate $C_s$ without shifting vertical frequency bins $f_p$.
+   - **Archimedes Slice & Masked Resynthesis:** The constant-area Archimedes corridor ($A_{\text{slice}}(z) = \pi(R^2 - r^2)$, `VESSEL-CALCULUS.md` §5.10.6) decomposes $V = V_{\text{swept}} + V_{\text{rem}}$—the exact volumetric parent of AllWave's `+POS / -NEG` breathing polarity and sparse contour mask.
 
 ### 6.3 Register-to-Spectrum Frame Contract & Universal Calibration Reference
 
-A Chime/BitWave timeline exports an ordered array of collapsed register states (or real/imaginary cosine–sine pairs) mapped onto ItWave's timeline slots:
+A Chime/BitWave timeline exports an ordered array of collapsed register states (or real/imaginary cosine–sine pairs) mapped onto AllWave's timeline slots:
 
 ```json
 {
@@ -302,7 +306,7 @@ A Chime/BitWave timeline exports an ordered array of collapsed register states (
 
 ### 6.4 The 2D $f(x)$ Optical Scanner Model & Parametric Resolution Beyond Blind Gabor
 
-Collapsing the 3D hollow vessel onto the `Front f(x)` Cartesian plane ($\lambda \to 1$) turns the Chime's 2D slice into a **flatbed optical scanner** for ItWave: high-contrast luminous sine / torus-knot ribbons on pure `#000000` black sweep directly into sparse additive partials.
+Collapsing the 3D hollow vessel onto the `Front f(x)` Cartesian plane ($\lambda \to 1$) turns the Chime's 2D slice into a **flatbed optical scanner** for AllWave: high-contrast luminous sine / torus-knot ribbons on pure `#000000` black sweep directly into sparse additive partials.
 
 This establishes a rigorous **two-tier resolution hierarchy** that resolves the interplay between Gabor uncertainty and pre-collapse parametric knowledge:
 
@@ -311,17 +315,17 @@ This establishes a rigorous **two-tier resolution hierarchy** that resolves the 
 2. **Tier 2 — Parametric / Twin-Constrained Recovery (Cramér–Rao & Synchrosqueezing):**
    When the signal originates from a known low-dimensional resonant manifold—specifically the coupled hollow-sphere triad ($1/R : 1/r : 1/\Delta$) and its Klein four-group twins ($P, -P, \bar{P}, -\bar{P}$) evolving along a compact slider/collapse trajectory $(\lambda, \kappa)$—the blind STFT bin width $\Delta f \approx 1/T_w$ is no longer the limiting floor:
    - **Multi-vector constraint & Synchrosqueezing:** Using the instantaneous complex phase rate $\omega(t) = \operatorname{Im}(\dot{\mathcal{P}}/\mathcal{P})$ across $K$ coupled harmonics narrows frequency localization toward the parametric **Cramér–Rao Lower Bound** ($\sigma_f \propto T_w^{-3/2} \text{SNR}^{-1/2} K^{-1/2}$), resolving states in shorter windows than a blind STFT permits.
-   - **Dual-Layer "Scan + Seed DNA" Archival:** Pairing the playable 2D $f(x)$ spectrogram scan (audio channel) with the compact pre-collapse seed math trajectory (64-byte L2 cover-art strip / 1-second Slot-0 acoustic preamble) lets any generic spectrogram app read the flat visual scan immediately, while any Chime/BitWave/ItWave receiver un-collapses the exact seed back into full lossless 3D geometry.
+   - **Dual-Layer "Scan + Seed DNA" Archival:** Pairing the playable 2D $f(x)$ spectrogram scan (audio channel) with the compact pre-collapse seed math trajectory (64-byte L2 cover-art strip / 1-second Slot-0 acoustic preamble) lets any generic spectrogram app read the flat visual scan immediately, while any Chime/BitWave/AllWave receiver un-collapses the exact seed back into full lossless 3D geometry.
 
 ### 6.5 The Unified Cross-Dimensional Monad (Modular Phase & Cosine–Sine Closure)
 
-For cross-suite readability and publication, the entire **Ramanujan Chime $\rightleftharpoons$ BitWave $\rightleftharpoons$ ItWave** hierarchy reduces to **one single structural signature**—an amplitude/vessel carrier $A_d$ projected onto a modular circular $(\cos, \sin)$ pair whose quarter-turn delta $\Delta$ generates every twin and inverse for free:
+For cross-suite readability and publication, the entire **Ramanujan Chime $\rightleftharpoons$ BitWave $\rightleftharpoons$ AllWave** hierarchy reduces to **one single structural signature**—an amplitude/vessel carrier $A_d$ projected onto a modular circular $(\cos, \sin)$ pair whose quarter-turn delta $\Delta$ generates every twin and inverse for free:
 
 $$\mathcal{S}_d(N) \;=\; A_d \cdot \big(\cos\theta_N,\; \sin\theta_N\big), \qquad \theta_N \;=\; \frac{2\pi\,(N \bmod M)}{M}, \qquad \Delta\big(\cos\theta,\; \sin\theta\big) \;=\; \big(-\sin\theta,\; +\cos\theta\big)$$
 
 **Three exact properties make this one motif universal across 1D–4D:**
 
-1. **Modulo Lives Inside the Phase Wrap:** Every engine in the suite executes a modular cycle wrap (`frac(M·t) mod 1` in Chime, nibble index `mod M` in BitWave, `(phase + dphase) mod 2^32` in ItWave) and evaluates $(\cos, \sin)$ on that wrap.
+1. **Modulo Lives Inside the Phase Wrap:** Every engine in the suite executes a modular cycle wrap (`frac(M·t) mod 1` in Chime, nibble index `mod M` in BitWave, `(phase + dphase) mod 2^32` in AllWave) and evaluates $(\cos, \sin)$ on that wrap.
 2. **Free Twin & Inverse Generation via $\Delta$ and Conjugation:**
    - Four quarter-turns of $\Delta$ close cyclically ($\mathbb{Z}_4$): $(\cos, \sin) \xrightarrow{\Delta} (-\sin, +\cos) \xrightarrow{\Delta} (-\cos, -\sin) \xrightarrow{\Delta} (+\sin, -\cos) \xrightarrow{\Delta} (\cos, \sin)$, yielding the quadrature partner at step 1 and the exact antipodal null ($P + (-P) = 0$) at step 2.
    - Mirroring only the sine component gives the conjugate twin $\bar{P} = (\cos\theta, -\sin\theta)$, isolating pure cosine ($P + \bar{P} = 2\cos\theta$) and pure sine ($P - \bar{P} = 2i\sin\theta$).
@@ -333,7 +337,7 @@ $$\mathcal{S}_d(N) \;=\; A_d \cdot \big(\cos\theta_N,\; \sin\theta_N\big), \qqua
 | Dimension / Instrument | Carrier $A_d$ | Modular Phase $\theta_N$ | $(\cos, \sin)$ Realization | Free Inverse / Complement |
 |---|---|---|---|---|
 | **1D · BitWave** | 4-bit hex ring $R_W \in \mathbb{Z}_{16}^M$ | $j \bmod M$ ($M = W/4$) | `cos = rol(F1, W/4)`, `sin = F1` | `~P`, `−P = (~P)+1`, `Δ = rol(W/4)` |
-| **2D · ItWave (Image)** | Sparse contour column $a_p$ | Row bin $f_p$ + scan col $c$ | Quadrature pixels $(x_p\cos, y_p\sin)$ | `+POS` / `−NEG` breathing; Event `Δ` |
+| **2D · AllWave (Image)** | Sparse contour column $a_p$ | Row bin $f_p$ + scan col $c$ | Quadrature pixels $(x_p\cos, y_p\sin)$ | `+POS` / `−NEG` breathing; Event `Δ` |
 | **3D · Ramanujan Chime** | Vessel $V = \frac{4}{3}\pi(R^3 - r^3)$ | $\operatorname{frac}(M \cdot t) \bmod 1$ | Radial: $r=R\sin\psi$, ring $=R\cos\psi$; Phase: $V(\cos\theta, \sin\theta)$ | `−P` null, `P̄` conjugate, $\cos^2+\sin^2=1$ |
 | **4D · Sound (Time)** | Evolving $A_d(t)$ + Schroeder $\phi_p$ | `(phase + dphase) mod 2^32` | $\sum_p (x_p\cos\theta_p + y_p\sin\theta_p)$ | Stereo I/Q (`L=cos, R=sin`), $\text{RMS}^2 = \frac{1}{2}\sum(x_p^2+y_p^2)$ |
 
@@ -341,19 +345,19 @@ $$\mathcal{S}_d(N) \;=\; A_d \cdot \big(\cos\theta_N,\; \sin\theta_N\big), \qqua
 
 Because the unified system (***The Infinite Compassion***) is a bidirectional compass-polarity model rather than a one-way compressor, three additional exact identities close the reverse generative path and dyadic scale bridge (`Ramanujan Sphere/docs/TRIAD-COMPRESSION-BRIDGE.md`):
 
-1. **Generative Inverse ($\lambda: 1 \to 0$) — ItWave 2D Image / Event-Cam Plane $\to$ Chime 3D Cavity Expansion:**
-   A sparse ItWave `outline` or `event` time-window frame (3–6% active luminous ridges $(u_k, v_k)$ with amplitude $a_k$) sits natively on the Chime's central `2D f(x)` slice ($z = 0$) at $(R u_k, R v_k, 0)$—the exact plane where the collapsed 2D Morlet lives. Reversing $\lambda: 1 \to 0$ lifts and winds every active ridge out through the 3D hollow sphere cavity as a complex quadrature oscillator:
+1. **Generative Inverse ($\lambda: 1 \to 0$) — AllWave 2D Image / Event-Cam Plane $\to$ Chime 3D Cavity Expansion:**
+   A sparse AllWave `outline` or `event` time-window frame (3–6% active luminous ridges $(u_k, v_k)$ with amplitude $a_k$) sits natively on the Chime's central `2D f(x)` slice ($z = 0$) at $(R u_k, R v_k, 0)$—the exact plane where the collapsed 2D Morlet lives. Reversing $\lambda: 1 \to 0$ lifts and winds every active ridge out through the 3D hollow sphere cavity as a complex quadrature oscillator:
    $$\begin{aligned}
    x(u, v; \lambda) &= \operatorname{lerp}\!\Big(R\,a(u,v)\,\cos\big(\theta(u,v) + \phi\big),\; R\,u,\; \lambda\Big) \\
    y(u, v; \lambda) &= \operatorname{lerp}\!\Big(R\,a(u,v)\,\sin\big(\theta(u,v) + \phi\big),\; R\,v,\; \lambda\Big) \\
    z(u, v; \lambda) &= (1 - \lambda)\,R\,u
    \end{aligned}$$
-   This turns every Chime control (`Phase φ` P-Family conductor, `Order N` winding strobe nodes, `Cavity r` $\pm r$ radial spectral gate, `Freq f`, `Clef m`, `LFOs`, and Patch Bay expressions) into a live **3D Image-to-Synth modulator**, whose morphed state re-exports cleanly back into ItWave via `stpg-vec/1` ($I_0 \xrightarrow{z=0} \text{3D Cavity} \xrightarrow{\text{stpg-vec/1}} I_1$).
+   This turns every Chime control (`Phase φ` P-Family conductor, `Order N` winding strobe nodes, `Cavity r` $\pm r$ radial spectral gate, `Freq f`, `Clef m`, `LFOs`, and Patch Bay expressions) into a live **3D Image-to-Synth modulator**, whose morphed state re-exports cleanly back into AllWave via `stpg-vec/1` ($I_0 \xrightarrow{z=0} \text{3D Cavity} \xrightarrow{\text{stpg-vec/1}} I_1$).
 
 2. **Pure Bitwise Octave-Tiling & Stride-$2^k$ Decimation ($R_W^{(2^k)}$):**
    Stepping any root BitWave preset (`sine | cosine | tri | saw | square` or custom atomic motif) evenly up $k$ harmonic octaves ($2^k$ cycles per $W$-bit register, atomic width $w = W / 2^k \ge 8$ bits) requires zero trigonometry—it is simultaneously stride-$2^k$ nibble decimation and a single BigInt repunit multiplication:
    $$R_W^{(2^k)}[j] \;=\; R_W\big[(2^k j) \bmod M\big] \;=\; R_{W/2^k} \cdot \frac{2^W - 1}{2^{W/2^k} - 1}$$
-   In ItWave, tiling $2^k$ exact copies within one `T`-window transposes every non-zero Fourier partial cleanly from $p \mapsto 2^k p$ (exact octave comb, zero spectral leakage), while Chime's four dyadic exponents (**`Sentinel σ`**, **`Floor T ζ` + `Ξ=1`**, **`Clef m` + `LCS`**, and **per-LFO `Clef`**) map coherently onto `dyadic.{sigma, zeta, xi, clefM, lcsPeriod, effectiveCycles, atomHex, repunitHex}` and `automation.pFamily` (`iqMatrix` Phase lane).
+   In AllWave, tiling $2^k$ exact copies within one `T`-window transposes every non-zero Fourier partial cleanly from $p \mapsto 2^k p$ (exact octave comb, zero spectral leakage), while Chime's four dyadic exponents (**`Sentinel σ`**, **`Floor T ζ` + `Ξ=1`**, **`Clef m` + `LCS`**, and **per-LFO `Clef`**) map coherently onto `dyadic.{sigma, zeta, xi, clefM, lcsPeriod, effectiveCycles, atomHex, repunitHex}` and `automation.pFamily` (`iqMatrix` Phase lane).
 
 ### 6.7 Dynamic-Adaptive ADSR Multi-Track Klein Synthesis (Live Visual Streams)
 
@@ -379,7 +383,7 @@ To keep all four agent surfaces (Studio UI, CLI, `#stpg=` deeplinks, and MCP std
    - Expose `freqAxis: "linear" | "log"`, `condMode: "outline" | "stroke" | "event" | "hybrid" | "raw"`, and `breathing: boolean` through `src/agent/build.mjs`, `src/agent/deeplink.mjs`, and `src/agent/tools.mjs`.
    - Add quarter-wave cosine lookup (`quadratureMode: "off" | "pulse" | "iq"`) to `src/engine/additive-core.js` while preserving bit-exact `max |Δ| = 0.0` conformance in `test_engine.mjs`.
    - Upgrade `outline` conditioning in `js/dsp.js` with Sobel/Scharr gradient + adaptive percentile sparsity.
-2. **ItWave Studio UX (`studio/`):**
+2. **AllWave Studio UX (`studio/`):**
    - Add the **Channel Profile selector** (`Musical / Log`, `Mobile Air`, `Walkie-Talkie`, `Vinyl / Archive`), **`Outline / Event / Raw`** selector, **Speed / Stretch knob + Auto-Stretch Recycle toggle**, and **Acoustic L2 Preamble (Slot 0)** toggle.
    - Restore the **Video-as-Audio** stage view (`Spectrogram` ↔ `Flipbook / Event-Cam Δ` synced to `WorkletEngine.position`).
    - Add a `BitWave Vector / Fourier Test Card` loader.

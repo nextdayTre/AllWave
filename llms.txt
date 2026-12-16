@@ -1,4 +1,4 @@
-# llms.txt — Spectral Studio
+# llms.txt — AllWave (Spectral Studio)
 
 > Images become audio whose spectrum is the image. Deterministic synthesis, analytic level model,
 > and a 64-byte payload that rides in the cover art.
@@ -49,4 +49,4 @@ node scripts/gen-agent-artifacts.mjs --check && node test_agent.mjs && node scri
 - PNG only for headless file input; JPEG/WebP need the browser.
 - `rows × cols/s ≤ ~16 kHz` is a hard information bound.
 - MCP stdio is live (`npm run mcp`); tool failures are in-band (`ok:false`), never `isError:true`.
-- Downstream 3D destination: **The Ramanujan Chime** (`C:\Users\trevor\Documents\Ramanujan Sphere`, `http://127.0.0.1:8080/?preset=15`) natively decodes ItWave's 64-byte L2 Slot-0 acoustic preamble + WAV/MP3 STFT on its $z = 0$ slice (`ItWave Morph μ`, Canny outline, live monitor audio with pure-volume mute, STFT-driven `λ: 1 → 0` 3D Morlet/Klein-$V_4$ unwind, and ModMatrix `tap_itwave`). See [AGENTS.md](AGENTS.md) and [docs/SUITE-CAUSALITY.md](docs/SUITE-CAUSALITY.md).
+- Downstream 3D destination: **The Ramanujan Chime** (`C:\Users\trevor\Documents\Ramanujan Sphere`, `http://127.0.0.1:8080/?preset=15`) natively decodes AllWave's 64-byte L2 Slot-0 acoustic preamble + WAV/MP3 STFT on its $z = 0$ slice (`AllWave Morph μ`, Canny outline, live monitor audio with pure-volume mute, STFT-driven `λ: 1 → 0` 3D Morlet/Klein-$V_4$ unwind, and ModMatrix `tap_itwave`). See [AGENTS.md](AGENTS.md) and [docs/SUITE-CAUSALITY.md](docs/SUITE-CAUSALITY.md).

@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AllWave — Mobile Cohesion Concept Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#05080d; --bg-deep:#03060a; --panel:#090e15; --panel-2:#0e151f;
+    --line:rgba(164,198,214,.10); --line-2:rgba(164,198,214,.18);
+    --text:#dce6f2; --strong:#f2f7fc; --muted:#8495aa; --muted-soft:#5d6f85;
+    --green:#34de86; --green-soft:#6ef2b0; --green-dim:rgba(52,222,134,.13); --green-line:rgba(52,222,134,.38);
+    --cyan:#42d4eb; --cyan-soft:#8ee8f7; --cyan-dim:rgba(66,212,235,.13);
+    --amber:#f5a623; --amber-soft:#ffd07a;
+    --rose:#f2647d; --violet:#9d74f7; --violet-soft:#c5adff;
+    --sans:"Plus Jakarta Sans",system-ui,sans-serif;
+    --display:"Space Grotesk","Plus Jakarta Sans",sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#03060a}
+  body{
+    width:1600px; min-height:1010px; padding:34px 34px 26px;
+    font-family:var(--sans); color:var(--text);
+    background:
+      radial-gradient(ellipse 60% 40% at 50% 0%, rgba(20,128,108,.12), transparent 70%),
+      linear-gradient(180deg,#04070b,#03060a);
+  }
+  .board-head{display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:22px}
+  .eyebrow{font:9px/1 var(--mono); letter-spacing:.22em; color:var(--green-soft); text-transform:uppercase; margin-bottom:8px}
+  h1{font-family:var(--display); font-size:27px; font-weight:600; letter-spacing:-.025em; color:var(--strong)}
+  h1 span{color:var(--muted); font-weight:500}
+  .board-sub{font-size:12px; color:var(--muted); max-width:430px; line-height:1.6; text-align:right}
+  .board-sub b{color:var(--text); font-weight:600}
+
+  .board{display:grid; grid-template-columns:repeat(4,360px); gap:26px; justify-content:space-between}
+  .frame-label{display:flex; align-items:baseline; gap:8px; margin-bottom:10px}
+  .frame-label .n{font:10px/1 var(--mono); color:var(--green); letter-spacing:.1em}
+  .frame-label .t{font-family:var(--display); font-size:13px; font-weight:600; letter-spacing:.02em; color:var(--strong)}
+  .frame-label .d{font-size:10px; color:var(--muted-soft); margin-left:auto}
+
+  .phone{
+    position:relative; width:360px; height:780px; overflow:hidden;
+    background:var(--bg); border:1px solid rgba(164,198,214,.15); border-radius:26px;
+    box-shadow:0 30px 70px -30px rgba(0,0,0,.9), inset 0 0 0 1px rgba(255,255,255,.02);
+    display:flex; flex-direction:column;
+  }
+  .status{
+    flex:0 0 26px; display:flex; align-items:center; justify-content:space-between;
+    padding:0 18px; font:8.5px/1 var(--mono); color:var(--muted); letter-spacing:.06em;
+  }
+  .hdr{
+    flex:0 0 44px; display:flex; align-items:center; gap:8px; padding:0 12px;
+    border-bottom:1px solid var(--line); background:rgba(6,10,15,.92);
+    position:relative; z-index:6;
+  }
+  .brand{display:flex; align-items:center; gap:6px; flex:none}
+  .brand svg{width:22px;height:10px}
+  .brand b{font-family:var(--display); font-size:12.5px; letter-spacing:-.02em; color:var(--strong)}
+  .tc{
+    margin-left:auto; font:9.5px/1 var(--mono); color:var(--strong);
+    padding:5px 7px; border:1px solid var(--line); border-radius:6px; background:rgba(5,8,13,.85);
+    white-space:nowrap;
+  }
+  .tc i{color:var(--muted-soft); font-style:normal; margin:0 4px}
+  .icbtn{
+    width:26px;height:26px;flex:none;display:grid;place-items:center;
+    border:1px solid var(--line);border-radius:6px;color:var(--muted);background:rgba(12,19,28,.6);
+    font:12px/1 var(--mono);
+  }
+  .label{font:8px/1 var(--mono); letter-spacing:.14em; text-transform:uppercase; color:var(--muted-soft)}
+
+  /* ---------- frame 1 : now ---------- */
+  .stage{position:relative; flex:1 1 auto; min-height:0; overflow:hidden; background:#02040a}
+  .stage .hero{
+    position:absolute; inset:0; background-image:url('./concept/concept-hero.png');
+    background-size:cover; background-position:center 30%;
+  }
+  .stage .shade{position:absolute; inset:0; background:
+    linear-gradient(180deg, rgba(3,6,10,.72), transparent 16%, transparent 74%, rgba(3,6,10,.86));}
+  .stage .chips{position:absolute; top:12px; left:12px; right:12px; display:flex; gap:5px; align-items:center}
+  .chip{
+    font:8.5px/1 var(--mono); color:var(--muted); background:rgba(5,8,13,.78);
+    border:1px solid var(--line); border-radius:99px; padding:5px 7px; backdrop-filter:blur(6px);
+    white-space:nowrap;
+  }
+  .chip.green{color:var(--green-soft); border-color:var(--green-line)}
+  .chip.dim{margin-left:auto; color:var(--muted-soft)}
+  .playhead{position:absolute; top:0; bottom:0; left:63%; width:1px; background:rgba(110,242,176,.85); box-shadow:0 0 10px rgba(52,222,134,.55)}
+  .playhead::before{content:''; position:absolute; top:32px; left:-3px; width:7px; height:7px; border-radius:50%; background:var(--green)}
+  .stage-foot{
+    position:absolute; left:12px; right:12px; bottom:10px; display:flex; align-items:flex-end; justify-content:space-between;
+    font:8.5px/1 var(--mono); color:var(--muted);
+  }
+  .stage-foot b{color:var(--strong); font-weight:500; font-size:10px}
+  .mode-pill{
+    position:absolute; bottom:34px; left:50%; transform:translateX(-50%);
+    display:flex; gap:2px; padding:2px; border:1px solid var(--line); border-radius:8px;
+    background:rgba(5,8,13,.86); backdrop-filter:blur(8px);
+  }
+  .mode-pill span{font:9px/1 var(--mono); color:var(--muted); padding:6px 9px; border-radius:6px}
+  .mode-pill span.on{color:var(--strong); background:rgba(52,222,134,.14); box-shadow:inset 0 0 0 1px var(--green-line)}
+
+  .cliprail{flex:0 0 62px; display:flex; gap:6px; padding:7px 10px; border-top:1px solid var(--line); background:rgba(5,8,13,.94)}
+  .clip{
+    flex:1; min-width:0; border:1px solid var(--line); border-radius:7px; overflow:hidden; position:relative;
+    background:linear-gradient(180deg,#10201a,#070d0b);
+  }
+  .clip::before{content:''; position:absolute; inset:0; background:linear-gradient(90deg,rgba(52,222,134,.5),rgba(52,222,134,.08)); opacity:.5}
+  .clip.on{border-color:var(--violet); box-shadow:inset 0 0 0 1px rgba(157,116,247,.35)}
+  .clip i{position:absolute; left:5px; bottom:4px; font:7px/1 var(--mono); color:rgba(242,247,252,.9); font-style:normal}
+  .clip em{position:absolute; left:5px; top:4px; font:7px/1 var(--mono); color:rgba(242,247,252,.75); font-style:normal}
+
+  .dock{
+    flex:0 0 60px; display:flex; align-items:center; gap:4px; padding:6px 10px 10px;
+    border-top:1px solid var(--line); background:var(--panel);
+  }
+  .dock .d{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
+    font:7.5px/1 var(--sans); color:var(--muted); letter-spacing:.02em;
+  }
+  .dock .d svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.4}
+  .dock .d.on{color:var(--green-soft)}
+  .dock .play{
+    flex:0 0 44px; width:44px; height:38px; border-radius:9px; background:var(--green-dim);
+    border:1px solid var(--green-line); color:var(--green-soft); display:grid; place-items:center;
+    box-shadow:0 0 22px -8px var(--green);
+  }
+  .dock .play svg{width:16px;height:16px;fill:currentColor;stroke:none}
+
+  /* ---------- shared sheet ---------- */
+  .scrim{position:absolute; inset:0; background:rgba(2,5,8,.62); backdrop-filter:blur(3px); z-index:3}
+  .sheet{
+    position:absolute; left:0; right:0; bottom:0; z-index:4;
+    background:linear-gradient(180deg,#0b1119,#080d14);
+    border-top:1px solid var(--line-2); border-radius:18px 18px 0 0;
+    box-shadow:0 -20px 50px rgba(0,0,0,.55);
+    display:flex; flex-direction:column;
+  }
+  .grab{width:34px;height:3px;border-radius:99px;background:rgba(164,198,214,.28); margin:8px auto 2px}
+  .sheet-head{display:flex; align-items:center; gap:8px; padding:8px 14px 10px; border-bottom:1px solid var(--line)}
+  .sheet-head .label{color:var(--green-soft)}
+  .sheet-head .x{margin-left:auto;color:var(--muted);font:14px/1 var(--mono)}
+  .sheet-body{padding:10px 14px 14px; overflow:hidden}
+
+  /* frame 2 sources */
+  .src-row{display:flex; align-items:center; gap:9px; height:42px; border-bottom:1px solid rgba(164,198,214,.06)}
+  .src-row .dot{width:6px;height:6px;border-radius:50%;flex:none}
+  .src-row .nm{font-size:11px; color:var(--text); font-weight:500}
+  .src-row .sub{font:8px/1 var(--mono); color:var(--muted-soft); margin-top:2px}
+  .src-row .go{margin-left:auto;color:var(--muted-soft);font:10px/1 var(--mono)}
+  .assets{display:flex; gap:6px; margin-top:8px}
+  .asset{flex:1; height:48px; border-radius:6px; border:1px solid var(--line); background:
+    linear-gradient(135deg,rgba(157,116,247,.22),rgba(52,222,134,.08)); position:relative; overflow:hidden}
+  .asset::after{content:''; position:absolute; inset:0; background:repeating-linear-gradient(90deg,transparent 0 5px,rgba(52,222,134,.18) 5px 7px)}
+  .sheet-cta{
+    margin-top:12px; height:40px; border-radius:8px; background:var(--green-dim); border:1px solid var(--green-line);
+    display:flex; align-items:center; justify-content:center; gap:7px;
+    font:11px/1 var(--sans); font-weight:600; color:var(--green-soft);
+  }
+
+  /* frame 3 rack */
+  .subtabs{flex:0 0 38px; display:flex; gap:4px; padding:6px 10px; border-bottom:1px solid var(--line); background:rgba(6,10,16,.8)}
+  .subtabs .st{
+    flex:1; display:flex; align-items:center; justify-content:center; gap:5px;
+    border:1px solid var(--line); border-radius:6px; font:8.5px/1 var(--mono); color:var(--muted);
+  }
+  .subtabs .st.on{color:var(--green-soft); border-color:var(--green-line); background:var(--green-dim)}
+  .rackwrap{flex:1 1 auto; min-height:0; padding:10px; display:flex; flex-direction:column; gap:8px; overflow:hidden}
+  .oscard{border:1px solid var(--line); border-radius:10px; background:linear-gradient(180deg,rgba(12,18,27,.86),rgba(7,11,17,.94));
+    display:flex; flex-direction:column; overflow:hidden; flex:1 1 auto; min-height:0}
+  .osc-top{display:flex; align-items:center; gap:7px; padding:8px 9px; border-bottom:1px solid var(--line)}
+  .osc-top .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+  .osc-top .nm{font:9px/1 var(--mono); color:var(--strong); letter-spacing:.04em}
+  .osc-top .fn{font:8px/1 var(--mono); color:var(--muted); margin-left:2px}
+  .osc-top .s{margin-left:auto; font:8px/1 var(--mono); color:var(--muted); border:1px solid var(--line); padding:3px 5px; border-radius:4px}
+  .osc-img{flex:1 1 auto; min-height:150px; background-image:url('./concept/concept-osc2.png'); background-size:contain; background-repeat:no-repeat; background-position:center; background-color:#050a0f; filter:saturate(1.05)}
+  .osc-meta{display:flex; align-items:center; gap:6px; padding:6px 9px; font:8px/1 var(--mono); color:var(--muted)}
+  .osc-meta .sync{margin-left:auto;color:var(--green-soft);border:1px solid var(--green-line);border-radius:4px;padding:3px 5px}
+  .faders{display:flex; gap:8px; padding:6px 10px 12px; border-top:1px solid var(--line); margin-top:auto}
+  .fader{flex:1; display:flex; flex-direction:column; align-items:center; gap:6px}
+  .fader .track{position:relative; width:3px; height:66px; border-radius:99px; background:rgba(164,198,214,.14)}
+  .fader .track i{position:absolute; left:50%; transform:translate(-50%,-50%); width:17px; height:17px; border-radius:50%;
+    background:#0b1119; border:2px solid var(--green); box-shadow:0 0 12px -2px var(--green); top:64%}
+  .fader.cy .track i{border-color:var(--cyan); box-shadow:0 0 12px -2px var(--cyan)}
+  .fader.vi .track i{border-color:var(--violet); box-shadow:0 0 12px -2px var(--violet)}
+  .fader .cap{font:7.5px/1 var(--mono); letter-spacing:.08em; color:var(--muted-soft)}
+  .fader .val{font:9px/1 var(--mono); color:var(--strong)}
+  .swipe-hint{text-align:center; font:8px/1 var(--mono); color:var(--muted-soft); letter-spacing:.08em; padding-bottom:4px}
+  .adsr-card{border:1px solid var(--line); border-radius:9px; background:rgba(9,14,21,.7); padding:8px 10px 9px}
+  .adsr-hd{display:flex; align-items:center; font:7.5px/1 var(--mono); letter-spacing:.12em; color:var(--muted-soft)}
+  .adsr-hd .live{margin-left:auto; color:var(--green-soft); display:inline-flex; align-items:center; gap:4px}
+  .adsr-hd .live i{width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green)}
+  .adsr-card svg{display:block; width:100%; height:44px; margin-top:6px}
+  .adsr-vals{display:flex; gap:8px; font:7.5px/1 var(--mono); color:var(--muted); margin-top:3px}
+  .adsr-vals b{color:var(--text); font-weight:500}
+  .amp-foot{flex:0 0 58px; display:flex; align-items:center; gap:8px; padding:8px 12px; border-top:1px solid var(--line); background:var(--panel)}
+  .amp-foot .grp{flex:1; height:34px; border:1px solid var(--line); border-radius:7px; display:flex; align-items:center; justify-content:center; font:9px/1 var(--mono); color:var(--muted)}
+  .amp-foot .grp.on{color:var(--green-soft); border-color:var(--green-line); background:var(--green-dim)}
+
+  /* frame 4 export */
+  .exp{flex:1 1 auto; min-height:0; overflow:hidden; padding:12px 14px 0; display:flex; flex-direction:column; gap:10px}
+  .exp-head{display:flex; gap:10px}
+  .cover{width:118px;height:118px;border-radius:8px;border:1px solid var(--line);overflow:hidden;flex:none}
+  .cover img{width:100%;height:100%;object-fit:cover;display:block}
+  .exp-meta{min-width:0; display:flex; flex-direction:column; gap:5px; justify-content:center}
+  .exp-meta .name{font-family:var(--display); font-size:14px; color:var(--strong); font-weight:600}
+  .exp-meta .sub{font:8.5px/1.5 var(--mono); color:var(--muted)}
+  .verified{display:flex; align-items:center; gap:5px; font:8px/1 var(--mono); color:var(--green-soft);
+    border:1px solid var(--green-line); background:var(--green-dim); border-radius:99px; padding:5px 7px; align-self:flex-start}
+  .sec{font:8px/1 var(--mono); letter-spacing:.16em; color:var(--muted-soft); text-transform:uppercase}
+  .profiles{display:grid; grid-template-columns:1fr 1fr; gap:6px}
+  .profiles div{height:32px;border:1px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;font:9px/1 var(--mono);color:var(--muted)}
+  .profiles div.on{color:var(--green-soft); border-color:var(--green-line); background:var(--green-dim)}
+  .pf-row{display:flex; align-items:center; gap:7px; height:32px; border-bottom:1px solid rgba(164,198,214,.06); font:9px/1 var(--mono); color:var(--muted)}
+  .pf-row b{margin-left:auto;color:var(--text);font-weight:500}
+  .pf-row .pill2{font:7.5px/1 var(--mono); color:var(--amber-soft); border:1px solid rgba(245,166,35,.4); background:rgba(245,166,35,.12); padding:3px 5px; border-radius:4px}
+  .meterbox{border:1px solid var(--line); border-radius:8px; padding:8px 9px; background:rgba(9,14,21,.65)}
+  .meter-hd{display:flex; align-items:center; font:7.5px/1 var(--mono); letter-spacing:.12em; color:var(--muted-soft); margin-bottom:7px}
+  .meter-hd b{margin-left:auto; color:var(--green-soft); font-weight:500}
+  .leds{display:grid; grid-template-columns:repeat(24,1fr); gap:2px}
+  .leds i{height:8px; border-radius:1.5px; background:rgba(52,222,134,.16)}
+  .leds i.on{background:var(--green); box-shadow:0 0 5px rgba(52,222,134,.45)}
+  .monitor-row{display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-top:7px}
+  .monitor-row span{height:26px; border:1px solid var(--line); border-radius:5px; display:flex; align-items:center; justify-content:center; font:8px/1 var(--mono); color:var(--muted)}
+  .monitor-row span.on{color:var(--green-soft); border-color:var(--green-line); background:var(--green-dim)}
+  .artifact{position:relative; border:1px solid var(--line); border-radius:8px; height:74px; overflow:hidden;
+    background-image:url('./concept/concept-hero.png'); background-size:cover; background-position:center 42%;
+    filter:brightness(.42) saturate(.55)}
+  .artifact span{position:absolute; left:8px; bottom:6px; font:7.5px/1 var(--mono); color:rgba(214,230,242,.75); letter-spacing:.1em}
+  .artifact i{position:absolute; top:6px; right:8px; font:7.5px/1 var(--mono); color:var(--green-soft); font-style:normal}
+  .exp-cta{margin-top:auto; padding:10px 0 14px; display:grid; grid-template-columns:1fr 1fr; gap:8px; border-top:1px solid var(--line); background:#080d14}
+  .exp-cta div{height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font:9.5px/1 var(--mono);border:1px solid var(--line);color:var(--text)}
+  .exp-cta div.p{background:var(--green); border-color:var(--green-soft); color:#04150c; font-weight:600}
+
+  .legend{
+    display:flex; align-items:center; gap:16px; margin-top:26px; padding-top:16px;
+    border-top:1px solid var(--line); font-size:11px; color:var(--muted);
+  }
+  .legend b{color:var(--text); font-weight:500}
+  .legend .k{display:inline-flex; align-items:center; gap:6px; font:9px/1 var(--mono); color:var(--muted)}
+  .legend .k i{width:7px;height:7px;border-radius:50%;display:block}
+  .legend .sp{flex:1}
+  .note{font:9px/1 var(--mono); color:var(--muted-soft); letter-spacing:.08em}
+</style>
+</head>
+<body>
+  <div class="board-head">
+    <div>
+      <div class="eyebrow">AllWave · Mobile Cohesion · Concept Board</div>
+      <h1>One stage, one thumb row, one sheet <span>— the Studio rework, translated</span></h1>
+    </div>
+    <div class="board-sub">A phone is not a small DAW. Keep the <b>obsidian language</b> (tokens, accents, hairlines) and replace the <b>desktop information architecture</b> with one stage plus progressive disclosure. Static concept — not wired to the app.</div>
+  </div>
+
+  <div class="board">
+    <!-- FRAME 1 -->
+    <div>
+      <div class="frame-label"><span class="n">01</span><span class="t">NOW</span><span class="d">stage + dock</span></div>
+      <div class="phone">
+        <div class="status"><span>6:18</span><span>▮▮ 100</span></div>
+        <div class="hdr">
+          <div class="brand">
+            <svg viewBox="0 0 32 14" fill="none"><path d="M1.5 7C3.8 7 4.4 2.2 6.8 2.2C9.2 2.2 9.8 11.8 12.2 11.8C14.6 11.8 15.3 3.2 17.7 3.2C20.1 3.2 20.9 10.6 23.3 10.6C25.5 10.6 26.6 7 30.5 7" stroke="#34de86" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <b>AllWave</b>
+          </div>
+          <span class="tc">00:02.150<i>|</i>BAR 05.2</span>
+          <span class="icbtn">⋯</span>
+        </div>
+        <div class="stage">
+          <div class="hero"></div><div class="shade"></div>
+          <div class="playhead"></div>
+          <div class="chips"><span class="chip green">● ready</span><span class="chip">512 × 12 · log</span><span class="chip dim">16.7k ↔ 16 Hz</span></div>
+          <div class="mode-pill"><span class="on">Stage</span><span>Bench</span><span>Tracks</span></div>
+          <div class="stage-foot"><span><b>BAR 05.2</b> · 24 cols/s</span><span>worklet · −1.2 dB</span></div>
+        </div>
+        <div class="cliprail">
+          <div class="clip on"><em>04</em><i>1.50s</i></div>
+          <div class="clip"><em>05</em><i>2.00s</i></div>
+          <div class="clip"><em>06</em><i>2.50s</i></div>
+        </div>
+        <div class="dock">
+          <div class="d on"><svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h8"/></svg>Sources</div>
+          <div class="play"><svg viewBox="0 0 16 16"><path d="M5 3.5l8 4.5-8 4.5z"/></svg></div>
+          <div class="d"><svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M2.5 9.5l3-3 3 3 2-2 3 3"/></svg>Bench</div>
+          <div class="d"><svg viewBox="0 0 16 16"><path d="M8 2v8M5 7l3 3 3-3M3 13h10"/></svg>Export</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FRAME 2 -->
+    <div>
+      <div class="frame-label"><span class="n">02</span><span class="t">SOURCES</span><span class="d">bottom sheet</span></div>
+      <div class="phone">
+        <div class="status"><span>6:18</span><span>▮▮ 100</span></div>
+        <div class="hdr">
+          <div class="brand">
+            <svg viewBox="0 0 32 14" fill="none"><path d="M1.5 7C3.8 7 4.4 2.2 6.8 2.2C9.2 2.2 9.8 11.8 12.2 11.8C14.6 11.8 15.3 3.2 17.7 3.2C20.1 3.2 20.9 10.6 23.3 10.6C25.5 10.6 26.6 7 30.5 7" stroke="#34de86" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <b>AllWave</b>
+          </div>
+          <span class="tc">00:02.150<i>|</i>BAR 05.2</span>
+          <span class="icbtn">⋯</span>
+        </div>
+        <div class="stage">
+          <div class="hero" style="filter:saturate(.7) brightness(.55)"></div>
+          <div class="scrim"></div>
+        </div>
+        <div class="sheet" style="height:560px">
+          <div class="grab"></div>
+          <div class="sheet-head"><span class="label">Sources</span><span class="x">✕</span></div>
+          <div class="sheet-body">
+            <div class="src-row"><span class="dot" style="background:var(--violet)"></span><div><div class="nm">Open Photo Album / Files</div><div class="sub">PNG · JPG · WAV · BITWAVE</div></div><span class="go">›</span></div>
+            <div class="src-row"><span class="dot" style="background:var(--cyan)"></span><div><div class="nm">Live Capture</div><div class="sub">WEBCAM / SCREEN · KLEIN V4</div></div><span class="go">›</span></div>
+            <div class="src-row"><span class="dot" style="background:var(--amber)"></span><div><div class="nm">Frame Stacks / BitWave Hex</div><div class="sub">.BITWAVE.JSON · STPG-VEC/1</div></div><span class="go">›</span></div>
+            <div class="src-row"><span class="dot" style="background:var(--green)"></span><div><div class="nm">Demo · Plasma Showreel</div><div class="sub">12 FRAMES · 6.00 S</div></div><span class="go">›</span></div>
+            <div class="src-row" style="border-bottom:0"><span class="dot" style="background:var(--muted)"></span><div><div class="nm">Calibration · Tuning Fork</div><div class="sub">MOBILE-AIR · 300 Hz–8 kHz</div></div><span class="go">›</span></div>
+            <div style="display:flex;align-items:center;margin-top:12px"><span class="label">Project assets · 12</span><span class="label" style="margin-left:auto;color:var(--violet-soft)">reorder</span></div>
+            <div class="assets"><div class="asset"></div><div class="asset" style="filter:hue-rotate(18deg)"></div><div class="asset" style="filter:hue-rotate(-22deg)"></div></div>
+            <div class="sheet-cta">＋ Add media</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FRAME 3 -->
+    <div>
+      <div class="frame-label"><span class="n">03</span><span class="t">RACK</span><span class="d">one osc at a time</span></div>
+      <div class="phone">
+        <div class="status"><span>6:18</span><span>▮▮ 100</span></div>
+        <div class="hdr">
+          <div class="brand">
+            <svg viewBox="0 0 32 14" fill="none"><path d="M1.5 7C3.8 7 4.4 2.2 6.8 2.2C9.2 2.2 9.8 11.8 12.2 11.8C14.6 11.8 15.3 3.2 17.7 3.2C20.1 3.2 20.9 10.6 23.3 10.6C25.5 10.6 26.6 7 30.5 7" stroke="#34de86" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <b>AllWave</b>
+          </div>
+          <span class="tc">OSC 1 / 4</span>
+          <span class="icbtn">⋯</span>
+        </div>
+        <div class="subtabs">
+          <div class="st on">OSC 1</div><div class="st">OSC 2</div><div class="st">OSC 3</div><div class="st">OSC 4</div>
+        </div>
+        <div class="rackwrap">
+          <div class="oscard">
+            <div class="osc-top"><span class="dot"></span><span class="nm">OSC 1</span><span class="fn">+cos Sustain</span><span class="s">S</span></div>
+            <div class="osc-img"></div>
+            <div class="osc-meta"><span>12f · 5/12</span><span class="sync">WT POS ⟷ SYNC</span></div>
+          </div>
+          <div class="adsr-card">
+            <div class="adsr-hd">ADSR · VOICE 1 <span class="live"><i></i>LIVE</span></div>
+            <svg viewBox="0 0 260 44" preserveAspectRatio="none">
+              <path d="M0 40 L26 6 L70 20 L176 20 L214 40 L260 40" fill="none" stroke="rgba(52,222,134,.85)" stroke-width="1.4"/>
+              <path d="M0 40 L26 6 L70 20 L176 20 L214 40 L260 40 L260 44 L0 44 Z" fill="rgba(52,222,134,.10)"/>
+            </svg>
+            <div class="adsr-vals"><span>A <b>12 ms</b></span><span>D <b>180</b></span><span>S <b>−6 dB</b></span><span>R <b>400</b></span></div>
+          </div>
+          <div class="faders">
+            <div class="fader"><span class="val">35.8%</span><div class="track"><i></i></div><span class="cap">WT POS</span></div>
+            <div class="fader cy"><span class="val">−1.4 dB</span><div class="track"><i style="top:46%"></i></div><span class="cap">LEVEL</span></div>
+            <div class="fader vi"><span class="val">0°</span><div class="track"><i style="top:24%"></i></div><span class="cap">PHASE</span></div>
+          </div>
+          <div class="swipe-hint">‹ swipe for OSC 2 · 3 · 4 ›</div>
+        </div>
+        <div class="amp-foot"><div class="grp on">Mute</div><div class="grp">Solo</div><div class="grp on">ADSR</div></div>
+      </div>
+    </div>
+
+    <!-- FRAME 4 -->
+    <div>
+      <div class="frame-label"><span class="n">04</span><span class="t">EXPORT</span><span class="d">full-height sheet</span></div>
+      <div class="phone">
+        <div class="status"><span>6:18</span><span>▮▮ 100</span></div>
+        <div class="hdr">
+          <div class="brand">
+            <svg viewBox="0 0 32 14" fill="none"><path d="M1.5 7C3.8 7 4.4 2.2 6.8 2.2C9.2 2.2 9.8 11.8 12.2 11.8C14.6 11.8 15.3 3.2 17.7 3.2C20.1 3.2 20.9 10.6 23.3 10.6C25.5 10.6 26.6 7 30.5 7" stroke="#34de86" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <b>AllWave</b>
+          </div>
+          <span class="tc">EXPORT</span>
+          <span class="icbtn">✕</span>
+        </div>
+        <div class="exp">
+          <div class="exp-head">
+            <div class="cover"><img src="./concept/concept-cover2.png" alt=""></div>
+            <div class="exp-meta">
+              <span class="name">Plasma Aura</span>
+              <span class="sub">plasma_showreel · 12 slots · 6.00 s<br>48 kHz · 512 × 12 · log</span>
+              <span class="verified">● L2 Slot-0 verified · 64 B · CRC16 OK</span>
+            </div>
+          </div>
+          <div class="sec" style="margin-top:4px">Channel profile</div>
+          <div class="profiles"><div class="on">Musical / Log</div><div>Mobile Air</div><div>Walkie-Talkie</div><div>Vinyl / Archive</div></div>
+          <div style="display:flex; gap:6px; margin-top:2px">
+            <div style="flex:1;height:28px;border:1px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;font:8px/1 var(--mono);color:var(--muted)">Slot-0 preamble</div>
+            <div style="flex:1;height:28px;border:1px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;font:8px/1 var(--mono);color:var(--muted)">Pilot rails</div>
+          </div>
+          <div class="sec" style="margin-top:4px">Pre-flight</div>
+          <div class="pf-row"><span>Codec preview</span><span class="pill2">MP3 192k</span><b>Δ 0.4 dB</b></div>
+          <div class="pf-row"><span>Cover JPEG stress</span><span class="pill2">Q65</span><b>CRC OK</b></div>
+          <div class="pf-row" style="border-bottom:0"><span>Dither &amp; bits</span><span class="pill2">TPDF</span><b>24-bit</b></div>
+          <div class="meterbox">
+            <div class="meter-hd">24-BIT METER <b>−0.4 dBFS</b></div>
+            <div class="leds">
+              <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+              <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+              <i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <div class="monitor-row"><span class="on">Dry</span><span>Dithered</span><span>Solo error</span></div>
+          </div>
+          <div class="artifact"><span>SOLO ARTIFACT · STFT</span><i>−96 dB</i></div>
+          <div class="exp-cta">
+            <div class="p">WAV 24-bit</div>
+            <div>MP3 Cartridge</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span class="k"><i style="background:var(--green)"></i>green · timeline / A / play</span>
+    <span class="k"><i style="background:var(--cyan)"></i>cyan · live / I-Q</span>
+    <span class="k"><i style="background:var(--violet)"></i>violet · source / album</span>
+    <span class="k"><i style="background:var(--amber)"></i>amber · B / caution</span>
+    <span class="k"><i style="background:var(--rose)"></i>rose · Z / cavity</span>
+    <span class="sp"></span>
+    <span class="note">CONCEPT · NOT IMPLEMENTED · 2026-12-09</span>
+  </div>
+</body>
+</html>

@@ -99,18 +99,18 @@ try {
   await send("Log.enable");
   await new Promise((r) => setTimeout(r, 500));
 
-  const ready = await evalJs(`document.body.dataset.synthReady === "true" && !!window.__itwaveSynth`);
-  check("synth: page boots and mounts window.__itwaveSynth", ready === true);
+  const ready = await evalJs(`document.body.dataset.synthReady === "true" && !!window.__allwaveSynth`);
+  check("synth: page boots and mounts window.__allwaveSynth", ready === true);
 
   // Start AudioWorklet engine
   await evalJs(`document.getElementById("btn-start").click();`);
   await new Promise((r) => setTimeout(r, 700));
 
   const running = await evalJs(`({
-    running: window.__itwaveSynth.state.running,
-    ctxState: window.__itwaveSynth.engine.ctx?.state,
-    activeRows: window.__itwaveSynth.state.workletActiveRows,
-    captureLen: window.__itwaveSynth.state.captureLen,
+    running: window.__allwaveSynth.state.running,
+    ctxState: window.__allwaveSynth.engine.ctx?.state,
+    activeRows: window.__allwaveSynth.state.workletActiveRows,
+    captureLen: window.__allwaveSynth.state.captureLen,
   })`);
   check("synth: AudioWorklet boots and runs live",
     running.running && running.ctxState === "running" && running.captureLen > 5,
@@ -118,14 +118,14 @@ try {
 
   // Test A/B mode switch Single -> Quad -> Klein4 + Stereo I/Q + Null Ref
   await evalJs(`
-    window.__itwaveSynth.setMode("single");
+    window.__allwaveSynth.setMode("single");
     document.getElementById("btn-stereo").click();
   `);
   await new Promise((r) => setTimeout(r, 250));
-  const afterSingle = await evalJs(`({ mode: window.__itwaveSynth.state.mode, stereo: window.__itwaveSynth.state.stereoIQ })`);
+  const afterSingle = await evalJs(`({ mode: window.__allwaveSynth.state.mode, stereo: window.__allwaveSynth.state.stereoIQ })`);
   check("synth: switches live to Single + Stereo I/Q", afterSingle.mode === "single" && afterSingle.stereo === true);
 
-  await evalJs(`window.__itwaveSynth.setMode("klein4");`);
+  await evalJs(`window.__allwaveSynth.setMode("klein4");`);
   await new Promise((r) => setTimeout(r, 350));
 
   // Verify preview, live 4-Voice ribbon, STFT spectrogram (real colored signal pixels, not just grey gridlines!), and 4-Osc 3D stacks render live pixels
@@ -153,7 +153,7 @@ try {
       previewLit: countLit("preview", true),
       plotSignalLit: countLit("plot", true),
       ribbonLit: countLit("ribbon", false),
-      fieldCount: window.__itwaveSynth.state.fieldCount,
+      fieldCount: window.__allwaveSynth.state.fieldCount,
       oscLit,
     };
   })()`);

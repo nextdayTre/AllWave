@@ -1,4 +1,4 @@
-// ItWave Source — an image becomes audio, and it draws in the SAME display
+// AllWave Source — an image becomes audio, and it draws in the SAME display
 // component as the microphone (`src/engine/spectrofield.js`).
 //
 // The whole file is analysed once; the field is filled with one column per
@@ -11,6 +11,7 @@ import { computeStftViewport } from "../src/engine/stft.js";
 import { renderOffline } from "../src/engine/offline.js";
 import { buildFromFrames } from "../src/agent/build.mjs";
 import { mountSuiteNav } from "./suite-nav.js";
+import { initPwa } from "./pwa.js";
 
 const ROWS = 256;
 const SR = 48000;
@@ -19,7 +20,7 @@ const PPS = 20;           // mobile-air: 20 px/s
 
 const S = {
   windowSec: 8,
-  colormap: "itwave_emerald",
+  colormap: "allwave_emerald",
   gateDb: -95,
   gamma: 1,
   freqScale: "linear",
@@ -60,6 +61,7 @@ function resize() {
 }
 window.addEventListener("resize", resize);
 window.addEventListener("orientationchange", () => setTimeout(resize, 250));
+initPwa();
 
 // --- image -> audio ----------------------------------------------------------
 

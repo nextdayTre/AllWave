@@ -1,5 +1,5 @@
 /* ============================================================================
-   ItWave — Spectral Studio (Nota DAW x Serum 2 x BitWave Obsidian Architecture)
+   AllWave — Spectral Studio (Nota DAW x Serum 2 x BitWave Obsidian Architecture)
    View 1: Multi-Track Arrangement Timeline + 4-Oscillator 3D Isometric Rack
    View 2: Expanded Full-Screen / Pop-Out Optical Bench (body.bench-expanded)
    Drawer: Slide-Over Export & Arc Cover Payload Drawer (.arc-drawer.open)
@@ -1568,4 +1568,274 @@ body.bench-expanded .lane-master {
   .sources { display: none; }
   .lane-row { grid-template-columns: 118px minmax(0, 1fr); }
   .trk-row { grid-template-columns: 118px minmax(0, 1fr) 82px; }
+}
+
+/* ==================== PLAYABLE TACTILE PIANO KEYBOARD DOCK ==================== */
+.kb-dock {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #0b1017 0%, #070a0f 100%);
+  border-top: 1px solid var(--line);
+  padding: 5px 10px 7px;
+  gap: 5px;
+  user-select: none;
+}
+body.kb-collapsed .kb-dock,
+.kb-dock.collapsed {
+  display: none;
+}
+
+.kb-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.kb-bar-left,
+.kb-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.kb-title {
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  color: var(--green-soft);
+  padding-right: 2px;
+}
+.kb-readout {
+  font-size: 10px;
+  color: var(--muted);
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 2px 7px;
+  min-width: 122px;
+  text-align: center;
+  transition: border-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
+}
+.kb-readout.active {
+  color: var(--green-soft);
+  border-color: var(--green-line);
+  box-shadow: 0 0 12px -4px var(--green-glow);
+}
+.kb-oct-grp {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 1px 3px;
+}
+.kb-oct-lbl {
+  font-size: 9.5px;
+  color: var(--text);
+  padding: 0 3px;
+}
+.kb-mini-btn,
+.kb-action-btn {
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 4px 7px;
+  cursor: pointer;
+}
+.kb-oct-grp .kb-mini-btn {
+  border: 0;
+  background: transparent;
+  padding: 3px 5px;
+}
+.kb-mini-btn:hover,
+.kb-action-btn:hover {
+  border-color: var(--line-hover);
+  color: var(--text-strong);
+  background: rgba(255, 255, 255, 0.07);
+}
+.kb-action-btn {
+  border-color: rgba(52, 222, 134, 0.3);
+  color: var(--green-soft);
+}
+.kb-action-btn:hover {
+  border-color: var(--green);
+  background: rgba(52, 222, 134, 0.14);
+}
+.kb-ctl {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  color: var(--muted);
+}
+.kb-ctl input[type="range"] {
+  width: 68px;
+  accent-color: var(--green);
+}
+.kb-ctl b {
+  font-size: 9.5px;
+  color: var(--text);
+  min-width: 30px;
+}
+.kb-midi-pill {
+  font-size: 9.5px;
+  color: var(--cyan-soft);
+  border: 1px solid var(--cyan-line);
+  background: var(--cyan-dim);
+  border-radius: 5px;
+  padding: 2px 6px;
+}
+
+.kb-text-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(8, 13, 20, 0.9);
+  border: 1px solid var(--green-line);
+  border-radius: 6px;
+  padding: 4px 6px;
+}
+.kb-text-inp {
+  flex: 1 1 200px;
+  min-width: 120px;
+  font-family: var(--sans);
+  font-size: 11.5px;
+  color: var(--text-strong);
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 4px 8px;
+  outline: none;
+}
+.kb-text-inp.kb-text-body {
+  flex: 2 1 300px;
+}
+.kb-text-inp:focus {
+  border-color: var(--green);
+}
+.kb-text-go {
+  padding: 5px 10px;
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+.kb-keys-wrap {
+  position: relative;
+  height: 62px;
+  width: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(148, 175, 206, 0.22);
+  background: #040609;
+  touch-action: none;
+}
+.kb-whites {
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+.kb-blacks {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 61%;
+  pointer-events: none;
+}
+.kb-key {
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 4px;
+  gap: 1px;
+  font-family: var(--mono);
+  transition: background 60ms ease, box-shadow 60ms ease;
+}
+.kb-white {
+  flex: 1 1 0;
+  height: 100%;
+  border: 0;
+  border-right: 1px solid rgba(7, 11, 16, 0.72);
+  border-radius: 0 0 3px 3px;
+  background: linear-gradient(180deg, #d7e2ee 0%, #f1f6fb 76%, #dde7f2 100%);
+  color: #364556;
+}
+.kb-white:last-child { border-right: 0; }
+.kb-white:hover {
+  background: linear-gradient(180deg, #e5f3ee 0%, #ffffff 80%, #e7f6ee 100%);
+}
+.kb-white.is-root::before {
+  content: "";
+  position: absolute;
+  top: 66%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green);
+}
+.kb-white.active {
+  background: linear-gradient(180deg, #6ef2b0 0%, #34de86 68%, #1db569 100%);
+  color: #03150b;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+.kb-black {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  z-index: 3;
+  border: 1px solid rgba(140, 170, 200, 0.2);
+  border-top: 0;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(180deg, #1b2430 0%, #0d1219 72%, #19222d 100%);
+  color: rgba(190, 210, 232, 0.72);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.6);
+}
+.kb-black:hover {
+  background: linear-gradient(180deg, #253345 0%, #151e29 75%, #233041 100%);
+}
+.kb-black.active {
+  background: linear-gradient(180deg, #2be084 0%, #16a35c 76%, #0f7642 100%);
+  border-color: #88f7be;
+  color: #03150b;
+  box-shadow: 0 0 12px rgba(52, 222, 134, 0.6);
+}
+.kb-q {
+  font-size: 8.5px;
+  line-height: 1;
+  opacity: 0.78;
+}
+.kb-c {
+  font-size: 8px;
+  line-height: 1;
+  font-weight: 600;
+  opacity: 0.65;
+}
+.flip-ctls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.flip-ctls.hidden {
+  display: none;
+}
+.flip-mode-seg .seg-btn,
+.flip-fps-seg .seg-btn {
+  padding: 3px 7px;
+  font-size: 10px;
+}
+@media (max-width: 720px) {
+  .kb-keys-wrap { height: 74px; }
+  .kb-q { display: none; }
 }

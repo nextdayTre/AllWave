@@ -9,7 +9,7 @@
 // fastest available *hosts* to test against while the maths was being worked
 // out — a means to an end for auditioning a 2-D partial matrix and a wavetable,
 // NOT a mandated technology, required integration, or a roadmap commitment.
-// Nothing in ItWave needs either one. What is worth keeping is only the
+// Nothing in AllWave needs either one. What is worth keeping is only the
 // container arithmetic:
 //
 //   * a float32 stereo WAV whose two channels are two 2-D planes, and
